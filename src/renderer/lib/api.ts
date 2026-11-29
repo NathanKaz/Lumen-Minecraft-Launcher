@@ -241,7 +241,8 @@ function mockState(): AppState {
       { ...alex, profiles: alexProfiles, groups: [], selectedProfileId: 'alex-world', activeSkinId: 'skin-alex' }
     ],
     activeAccountId: steve.id,
-    installedVersions: ['1.20.1', 'fabric-loader-0.15.11-1.20.1']
+    installedVersions: ['1.20.1', 'fabric-loader-0.15.11-1.20.1'],
+    templates: []
   }
 }
 
@@ -517,6 +518,53 @@ function createMock(): LauncherAPI {
       const profiles = state.profiles.filter((profile) => profile.id !== id)
       screenshots = screenshots.filter((shot) => shot.profileId !== id)
       return commit({ ...state, profiles, selectedProfileId: profiles[0]?.id ?? '' })
+    },
+    saveTemplate: async (profileId, name) => {
+      const profile = state.profiles.find((entry) => entry.id === profileId)
+      if (!profile) throw new Error(t('Сборка не найдена'))
+      const template = {
+        id: `template-${Date.now()}`,
+        name: name.trim() || `${profile.name} — ${t('шаблон')}`,
+        versionId: profile.versionId,
+        loader: profile.loader,
+        loaderVersionId: profile.loaderVersionId,
+        memory: profile.memory,
+        javaPath: profile.javaPath,
+        jvmArgs: profile.jvmArgs,
+        envVars: profile.envVars,
+        groupId: profile.groupId,
+        tags: profile.tags ? [...profile.tags] : undefined,
+        notes: profile.notes,
+        createdAt: Date.now()
+      }
+      return commit({ ...state, templates: [...state.templates, template] })
+    },
+    deleteTemplate: async (templateId) => commit({ ...state, templates: state.templates.filter((template) => template.id !== templateId) }),
+    applyTemplate: async (templateId) => {
+      const template = state.templates.find((entry) => entry.id === templateId)
+      if (!template) throw new Error(t('Шаблон не найден'))
+      const profile = {
+        ...template,
+        id: `profile-${Date.now()}`,
+        name: `${template.versionId} · ${template.loader}`,
+        createdAt: Date.now(),
+        playtimeMinutes: 0
+      }
+      return commit({ ...state, profiles: [...state.profiles, profile], selectedProfileId: profile.id })
+    },
+    cloneProfile: async (profileId) => {
+      const source = state.profiles.find((entry) => entry.id === profileId)
+      if (!source) throw new Error(t('Сборка не найдена'))
+      const copy = {
+        ...source,
+        id: `profile-${Date.now()}`,
+        name: `${source.name} — ${t('копия')}`.slice(0, 80),
+        createdAt: Date.now(),
+        lastPlayed: undefined,
+        playtimeMinutes: 0,
+        favorite: false
+      }
+      return commit({ ...state, profiles: [...state.profiles, copy], selectedProfileId: copy.id })
     },
     confirmDeleteProfile: async (id) => {
       const profile = state.profiles.find((entry) => entry.id === id)

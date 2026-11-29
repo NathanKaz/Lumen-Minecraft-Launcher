@@ -10,8 +10,11 @@ import {
   createProfile,
   deleteAccount,
   deleteProfile,
+  deleteTemplate,
+  applyTemplate,
   getState,
   renameAccount,
+  saveTemplate,
   selectAccount,
   setAccountName,
   setState,
@@ -64,7 +67,7 @@ import { offlineUuid } from '@shared/uuid'
 import { checkCompatibility } from './core/compatibility'
 import { repairProfile, verifyProfile } from './core/verify'
 import { backupAllProfiles, createBackup, deleteBackup, listBackups, restoreBackup } from './core/backups'
-import { exportProfiles, importProfiles } from './core/profileTransfer'
+import { cloneProfile, exportProfiles, importProfiles } from './core/profileTransfer'
 import { deletePack, installPack, listPacks, reorderPacks, togglePack } from './core/packs'
 import { checkPackUpdates, updateAllPacks, updatePack } from './core/packUpdates'
 import { checkModUpdates, updateAllMods, updateMod } from './core/modUpdates'
@@ -127,6 +130,10 @@ export function registerIpc(): void {
   })
   handle(IPC.createProfile, (profile: Profile) => createProfile(profile))
   handle(IPC.updateProfile, (id: string, patch: Partial<Profile>) => updateProfile(id, patch))
+  handle(IPC.saveTemplate, (profileId: string, name: string) => saveTemplate(profileId, name))
+  handle(IPC.deleteTemplate, (templateId: string) => deleteTemplate(templateId))
+  handle(IPC.applyTemplate, (templateId: string) => applyTemplate(templateId))
+  handle(IPC.cloneProfile, (profileId: string) => cloneProfile(profileId))
 
   // Confirmation happens here so the native dialog shows exactly what will be deleted.
   handle(IPC.confirmDeleteProfile, async (id: string): Promise<boolean> => {

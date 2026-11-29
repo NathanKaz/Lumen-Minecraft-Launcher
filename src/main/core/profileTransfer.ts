@@ -7,7 +7,9 @@ import { msg } from './i18n'
 import { instanceDir } from './paths'
 import { getState, setState } from './store'
 import { emitProgress, uid } from './events'
-import type { BuildGroup, LoaderType, Profile } from '@shared/types'
+import { createProfile } from './store'
+import { isProfileRunning } from './launch'
+import type { AppState, BuildGroup, LoaderType, Profile } from '@shared/types'
 
 interface TransferManifest {
   format: 'lumen-instances'
@@ -104,6 +106,39 @@ export function sanitizeProfile(value: Partial<Profile>, id: string, groupId?: s
         }
       : undefined
   }
+}
+
+/** Copies an instance folder without worlds; settings, mods and packs are kept. */
+export async function cloneProfile(profileId: string): Promise<AppState> {
+  const source = getState().profiles.find((profile) => profile.id === profileId)
+  if (!source) throw new Error(msg('Сборка не найдена'))
+  if (isProfileRunning(profileId)) throw new Error(msg('Сначала остановите эту сборку, чтобы создать копию'))
+  const copy: Profile = {
+    ...source,
+    id: newId(),
+    name: `${source.name} — ${msg('копия')}`.slice(0, 80),
+    dirName: undefined,
+    createdAt: Date.now(),
+    lastPlayed: undefined,
+    playtimeMinutes: 0,
+    favorite: false,
+    tags: source.tags ? [...source.tags] : undefined
+  }
+  progress(msg('Создание копии сборки...'), 20)
+  const next = createProfile(copy)
+  const from = instanceDir(profileId)
+  const to = instanceDir(copy.id)
+  if (await fs.pathExists(from)) {
+    await fs.copy(from, to, {
+      overwrite: true,
+      filter: (entry) => {
+        const relative = path.relative(from, entry)
+        return relative !== 'saves' && !relative.startsWith(`saves${path.sep}`)
+      }
+    })
+  }
+  progress(msg('Создание копии сборки...'), 100)
+  return next
 }
 
 export async function importProfiles(): Promise<number> {

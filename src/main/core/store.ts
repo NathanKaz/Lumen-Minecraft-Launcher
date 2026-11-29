@@ -3,7 +3,7 @@ import { msg } from './i18n'
 import crypto from 'node:crypto'
 import fs from 'fs-extra'
 import { clearDirNames, dirs, registerAccountDir, registerProfileDir, root, safeDirName } from './paths'
-import type { Account, AccountRecord, AppState, BuildGroup, MicrosoftCredentials, Profile, Settings } from '@shared/types'
+import type { Account, AccountRecord, AppState, BuildGroup, InstanceTemplate, MicrosoftCredentials, Profile, Settings } from '@shared/types'
 import { defaultProfileName } from '@shared/naming'
 import { offlineUuid } from '@shared/uuid'
 import { DEFAULT_HOTKEYS } from '@shared/hotkeys'
@@ -104,7 +104,8 @@ function defaultState(): AppState {
     account,
     accounts: [accountRecord(account, [profile], [], profile.id)],
     activeAccountId: account.id,
-    installedVersions: []
+    installedVersions: [],
+    templates: []
   }
 }
 
@@ -190,6 +191,7 @@ export function initStore(): AppState {
         schemaVersion: currentSchemaVersion,
         settings: { ...defaultSettings, ...(saved.settings ?? {}) },
         installedVersions: saved.installedVersions ?? fallback.installedVersions,
+        templates: saved.templates ?? fallback.templates,
         accounts,
         activeAccountId,
         profiles: [],
@@ -336,6 +338,55 @@ export function createProfile(profile: Profile): AppState {
   }
   saveState()
   return state
+}
+
+export function saveTemplate(profileId: string, name: string): AppState {
+  const profile = getState().profiles.find((entry) => entry.id === profileId)
+  if (!profile) throw new Error(msg('Сборка не найдена'))
+  const template: InstanceTemplate = {
+    id: crypto.randomUUID(),
+    name: String(name || `${profile.name} — ${msg('шаблон')}`).trim().slice(0, 80),
+    versionId: profile.versionId,
+    loader: profile.loader,
+    loaderVersionId: profile.loaderVersionId,
+    memory: profile.memory,
+    javaPath: profile.javaPath,
+    jvmArgs: profile.jvmArgs,
+    envVars: profile.envVars,
+    groupId: profile.groupId,
+    tags: profile.tags ? [...profile.tags] : undefined,
+    notes: profile.notes,
+    createdAt: Date.now()
+  }
+  return setState({ templates: [...getState().templates, template] })
+}
+
+export function deleteTemplate(templateId: string): AppState {
+  const templates = getState().templates.filter((template) => template.id !== templateId)
+  if (templates.length === getState().templates.length) throw new Error(msg('Шаблон не найден'))
+  return setState({ templates })
+}
+
+export function applyTemplate(templateId: string): AppState {
+  const template = getState().templates.find((entry) => entry.id === templateId)
+  if (!template) throw new Error(msg('Шаблон не найден'))
+  const profile: Profile = {
+    id: crypto.randomUUID(),
+    name: defaultProfileName(template.versionId, template.loader),
+    versionId: template.versionId,
+    loader: template.loader,
+    loaderVersionId: template.loaderVersionId,
+    memory: template.memory,
+    javaPath: template.javaPath,
+    jvmArgs: template.jvmArgs,
+    envVars: template.envVars,
+    groupId: template.groupId,
+    tags: template.tags ? [...template.tags] : undefined,
+    notes: template.notes,
+    createdAt: Date.now(),
+    playtimeMinutes: 0
+  }
+  return createProfile(profile)
 }
 
 export function updateProfile(id: string, patch: Partial<Profile>): AppState {

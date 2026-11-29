@@ -71,6 +71,24 @@ export interface Profile {
   }
 }
 
+/** Reusable instance configuration; no worlds, mods or other instance files. */
+export interface InstanceTemplate {
+  id: string
+  name: string
+  versionId: string
+  loader: LoaderType
+  loaderVersionId?: string
+  memory?: number
+  javaPath?: string
+  jvmArgs?: string
+  envVars?: string
+  groupId?: string
+  icon?: string
+  tags?: string[]
+  notes?: string
+  createdAt: number
+}
+
 export interface Settings {
   javaPath: string
   memory: number
@@ -161,6 +179,7 @@ export interface AppState {
   accounts: AccountRecord[]
   activeAccountId: string
   installedVersions: string[]
+  templates: InstanceTemplate[]
 }
 
 export interface VersionSummary {
@@ -625,6 +644,13 @@ export interface LauncherAPI {
   createProfile(profile: Profile): Promise<AppState>
   updateProfile(id: string, patch: Partial<Profile>): Promise<AppState>
   deleteProfile(id: string): Promise<AppState>
+  /** Saves the settings of an instance as a reusable template. */
+  saveTemplate(profileId: string, name: string): Promise<AppState>
+  deleteTemplate(templateId: string): Promise<AppState>
+  /** Creates a fresh instance from a template; no instance files are copied. */
+  applyTemplate(templateId: string): Promise<AppState>
+  /** Copies an instance folder without its `saves` directory. */
+  cloneProfile(profileId: string): Promise<AppState>
   getVersions(): Promise<VersionManifest>
   installProfile(id: string): Promise<void>
   launch(id: string): Promise<void>

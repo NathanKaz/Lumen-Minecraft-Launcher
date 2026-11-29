@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 're
 import { t } from '../lib/i18n'
 import { motion } from 'framer-motion'
 import {
-  Activity, Boxes, Check, ChevronRight, Download, FolderOpen, Gamepad2, GitCompare, GripVertical,
+  Activity, Bookmark, Boxes, Check, ChevronRight, Copy, Download, FolderOpen, Gamepad2, GitCompare, GripVertical,
   LayoutGrid, Layers3, List, Pencil, Play, Plus, Search, Settings, Square, Star, Trash2, Upload, Users, Wrench
 } from 'lucide-react'
 import { api } from '../lib/api'
@@ -113,6 +113,9 @@ export function Instances(): JSX.Element {
   const [importingId, setImportingId] = useState<string | null>(null)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [compareOpen, setCompareOpen] = useState(false)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
+  const [templateName, setTemplateName] = useState('')
+  const [templateSource, setTemplateSource] = useState('')
   const autoName = useRef(false)
 
   if (!state) return <Spinner />
@@ -199,6 +202,58 @@ export function Instances(): JSX.Element {
     await api.updateProfile(profile.id, { name })
     await refresh()
     pushToast('success', t("Сборка переименована"))
+  }
+
+  const openTemplates = (profileId?: string) => {
+    setTemplateSource(profileId ?? state.selectedProfileId ?? state.profiles[0]?.id ?? '')
+    setTemplateName(profileId ? state.profiles.find((profile) => profile.id === profileId)?.name ?? '' : '')
+    setTemplatesOpen(true)
+  }
+
+  const saveAsTemplate = async () => {
+    if (!templateSource || !templateName.trim()) return
+    setBusy(true)
+    try {
+      await api.saveTemplate(templateSource, templateName)
+      await refresh()
+      setTemplateName('')
+      pushToast('success', t('Шаблон сохранён'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const applyTemplate = async (templateId: string) => {
+    setBusy(true)
+    try {
+      await api.applyTemplate(templateId)
+      await refresh()
+      setTemplatesOpen(false)
+      pushToast('success', t('Сборка создана из шаблона'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const removeTemplate = async (templateId: string) => {
+    setBusy(true)
+    try {
+      await api.deleteTemplate(templateId)
+      await refresh()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const clone = async (profile: Profile) => {
+    setBusy(true)
+    try {
+      await api.cloneProfile(profile.id)
+      await refresh()
+      pushToast('success', t('Копия сборки создана'))
+    } finally {
+      setBusy(false)
+    }
   }
 
   const install = async (profile: Profile) => {
@@ -430,6 +485,8 @@ export function Instances(): JSX.Element {
         },
         { label: t("Переименовать"), icon: <Pencil size={14} />, onClick: () => setRenaming({ id: profile.id, value: profile.name }) },
         { label: t("Изменить"), icon: <Settings size={14} />, onClick: () => { setEditing({ ...profile }); autoName.current = false; setCreating(false) } },
+        { label: t('Сохранить как шаблон'), icon: <Bookmark size={14} />, onClick: () => openTemplates(profile.id) },
+        { label: t('Создать копию без миров'), icon: <Copy size={14} />, onClick: () => void clone(profile) },
         { label: t("Удалить сборку"), icon: <Trash2 size={14} />, tone: 'danger', onClick: () => void removeProfile(profile.id) }
       ]
     })
@@ -727,6 +784,13 @@ export function Instances(): JSX.Element {
               <GitCompare size={14} /> {t('Сравнить')}
             </button>
             <button
+              onClick={() => openTemplates()}
+              className="flex items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-white/20 hover:text-slate-200"
+              title={t('Шаблоны сборок')}
+            >
+              <Bookmark size={14} /> {t('Шаблоны')}
+            </button>
+            <button
               onClick={() => {
                 setSelectMode((current) => !current)
                 setSelectedIds(new Set())
@@ -966,6 +1030,64 @@ export function Instances(): JSX.Element {
             <Button variant="primary" onClick={() => void addGroup()} disabled={!newGroupName.trim()}>
               <Plus size={15} /> {t("Добавить")}
             </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={templatesOpen}
+        onClose={() => setTemplatesOpen(false)}
+        title={t('Шаблоны сборок')}
+        width="max-w-2xl"
+      >
+        <div className="space-y-5">
+          <p className="text-[11px] text-slate-500">
+            {t('Шаблон хранит версию, загрузчик, память, Java, переменные и заметки. Миры, моды и паки не копируются.')}
+          </p>
+          <div className="space-y-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+            <div className="text-xs font-bold text-white">{t('Сохранить шаблон из сборки')}</div>
+            <div className="flex flex-wrap gap-2">
+              <Select
+                className="min-w-[220px] flex-1"
+                value={templateSource}
+                onChange={setTemplateSource}
+                options={state.profiles.map((profile) => ({ value: profile.id, label: profile.name }))}
+              />
+              <input
+                className="input min-w-[180px] flex-1"
+                placeholder={t('Название шаблона')}
+                value={templateName}
+                onChange={(event) => setTemplateName(event.target.value)}
+              />
+              <Button variant="primary" onClick={() => void saveAsTemplate()} disabled={busy || !templateSource || !templateName.trim()}>
+                <Bookmark size={14} /> {t('Сохранить шаблон')}
+              </Button>
+            </div>
+          </div>
+          <div className="space-y-2">
+            {state.templates.length ? state.templates.map((template) => (
+              <div key={template.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-semibold text-slate-100">{template.name}</div>
+                  <div className="mt-0.5 text-[10px] text-slate-500">
+                    Minecraft {template.versionId} · {template.loader.toUpperCase()}
+                    {template.memory ? ` · ${template.memory} МБ` : ''}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="primary" onClick={() => void applyTemplate(template.id)} disabled={busy}>
+                    {t('Создать сборку')}
+                  </Button>
+                  <Button onClick={() => void removeTemplate(template.id)} disabled={busy}>
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              </div>
+            )) : (
+              <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-xs text-slate-500">
+                {t('Шаблонов пока нет.')}
+              </div>
+            )}
           </div>
         </div>
       </Modal>

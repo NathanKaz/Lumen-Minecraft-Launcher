@@ -1453,7 +1453,27 @@ const en: Record<string, string> = {
   'Пак {name} обновлён до версии {version}': 'Pack {name} updated to version {version}',
   'Обновление пака': 'Updating pack',
   'Обновление всех паков': 'Updating all packs',
-  'Пак обновлён': 'Pack updated'
+  'Пак обновлён': 'Pack updated',
+
+  // Instance templates and copies
+  'шаблон': 'template',
+  'копия': 'copy',
+  'Создание копии сборки...': 'Creating an instance copy...',
+  'Сначала остановите эту сборку, чтобы создать копию': 'Stop this instance before creating a copy',
+  'Шаблон не найден': 'Template not found',
+  'Сохранить как шаблон': 'Save as template',
+  'Создать копию без миров': 'Create a copy without worlds',
+  'Шаблоны': 'Templates',
+  'Шаблоны сборок': 'Instance templates',
+  'Шаблон сохранён': 'Template saved',
+  'Сборка создана из шаблона': 'Instance created from template',
+  'Копия сборки создана': 'Instance copy created',
+  'Шаблон хранит версию, загрузчик, память, Java, переменные и заметки. Миры, моды и паки не копируются.':
+    'A template stores the version, loader, memory, Java, environment variables and notes. Worlds, mods and packs are not copied.',
+  'Сохранить шаблон из сборки': 'Save a template from an instance',
+  'Название шаблона': 'Template name',
+  'Сохранить шаблон': 'Save template',
+  'Шаблонов пока нет.': 'No templates yet.'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {
