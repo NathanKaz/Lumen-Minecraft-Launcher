@@ -6,6 +6,7 @@ import type {
   AppState,
   BackupInfo,
   CatalogQuery,
+  CatalogSourceFilter,
   CompatibilityReport,
   CrashAnalysis,
   CrashReportInfo,
@@ -107,7 +108,9 @@ const mockProjects: ModrinthProject[] = [
   { project_id: 'xaeros-minimap', slug: 'xaeros-minimap', title: 'Xaero’s Minimap', description: 'Мини-карта и карта мира с поддержкой серверов.', icon_url: icon('X', '#2563eb'), downloads: 47_200_000, follow_count: 10_400, categories: ['forge', 'fabric', 'map'], versions: ['1.21.4', '1.20.1'] },
   { project_id: 'iron-chests', slug: 'iron-chests', title: 'Iron Chests', description: 'Улучшенные сундуки и хранилища для модпаков.', icon_url: icon('IC', '#64748b'), downloads: 8_400_000, follow_count: 1_900, categories: ['forge', 'fabric', 'utility'], versions: ['1.20.1'] },
   { project_id: 'applied-energistics', slug: 'applied-energistics-2', title: 'Applied Energistics 2', description: 'Цифровое хранение предметов и автозаводы ME-систем.', icon_url: icon('AE', '#0891b2'), downloads: 26_300_000, follow_count: 8_100, categories: ['forge', 'fabric', 'utility'], versions: ['1.20.1'] },
-  { project_id: 'thermal-series', slug: 'thermal-series', title: 'Thermal Series', description: 'Модульная индустриализация: энергия, генераторы и машины.', icon_url: icon('TS', '#dc2626'), downloads: 19_800_000, follow_count: 4_700, categories: ['forge', 'fabric', 'utility'], versions: ['1.20.1'] }
+  { project_id: 'thermal-series', slug: 'thermal-series', title: 'Thermal Series', description: 'Модульная индустриализация: энергия, генераторы и машины.', icon_url: icon('TS', '#dc2626'), downloads: 19_800_000, follow_count: 4_700, categories: ['forge', 'fabric', 'utility'], versions: ['1.20.1'] },
+  { project_id: '324717', slug: 'sophisticated-backpacks', title: 'Sophisticated Backpacks', description: 'Рюкзаки с улучшениями, автоматизацией и большим хранилищем.', icon_url: icon('SB', '#b45309'), downloads: 31_500_000, follow_count: 7_400, categories: ['forge', 'storage', 'utility'], versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks', fileId: 4880844 },
+  { project_id: '238222', slug: 'jei-curseforge', title: 'Just Enough Items (JEI)', description: 'Просмотр рецептов и предметов из CurseForge.', icon_url: icon('J', '#0284c7'), downloads: 88_000_000, follow_count: 13_600, categories: ['forge', 'fabric', 'utility'], versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/mc-mods/jei', fileId: 4900000 }
 ]
 
 function screenshotImage(title: string, color: string): string {
@@ -182,13 +185,17 @@ const mockCatalog: ModrinthProject[] = [
   { project_id: 'worldgen-adventure', slug: 'worldgen-adventure', title: 'Adventure Islands', description: 'Карта с островами, храмами и заданиями.', icon_url: icon('A', '#16a34a'), downloads: 840_000, follow_count: 4_200, categories: ['adventure', 'worldgen'], project_type: 'modpack', versions: ['1.20.1'] },
   { project_id: 'datapack-caves', slug: 'datapack-caves', title: 'Caves & Ruins', description: 'Набор данных с новыми пещерами и руинами.', icon_url: icon('C', '#2563eb'), downloads: 1_250_000, follow_count: 7_800, categories: ['worldgen', 'datapack'], project_type: 'datapack', versions: ['1.20.1'] },
   { project_id: 'shader-bs', slug: 'shader-bs', title: 'Beautiful Shaders', description: 'Мягкий свет и реалистичная вода.', icon_url: icon('S', '#7c3aed'), downloads: 3_100_000, follow_count: 15_200, categories: ['shader', 'realistic', 'iris', 'shadows'], project_type: 'shader', versions: ['1.20.1'] },
-  { project_id: 'pack-medieval', slug: 'pack-medieval', title: 'Medieval Pack', description: 'Средневековые текстуры для всего мира.', icon_url: icon('M', '#b45309'), downloads: 2_200_000, follow_count: 9_300, categories: ['resourcepack'], project_type: 'resourcepack', versions: ['1.20.1'] }
+  { project_id: 'pack-medieval', slug: 'pack-medieval', title: 'Medieval Pack', description: 'Средневековые текстуры для всего мира.', icon_url: icon('M', '#b45309'), downloads: 2_200_000, follow_count: 9_300, categories: ['resourcepack'], project_type: 'resourcepack', versions: ['1.20.1'] },
+  { project_id: '322074', slug: 'cf-datapack-towers', title: 'Recipe Towers', description: 'Набор данных с новыми рецептами и башнями крафта.', icon_url: icon('RT', '#0f766e'), downloads: 780_000, follow_count: 3_100, categories: ['datapack', 'utility'], project_type: 'datapack', versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/data-packs' },
+  { project_id: '308952', slug: 'cf-resourcepack-medieval', title: 'Medieval Craft Bundle', description: 'Текстуры и звуки для средневекового выживания.', icon_url: icon('MC', '#78350f'), downloads: 1_640_000, follow_count: 6_200, categories: ['resourcepack'], project_type: 'resourcepack', versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/texture-packs' },
+  { project_id: '419772', slug: 'cf-shader-complementary', title: 'Complementary Shaders', description: 'Тёплое освещение, детализированная вода и мягкие тени.', icon_url: icon('CS', '#4c1d95'), downloads: 5_400_000, follow_count: 21_000, categories: ['shader', 'realistic', 'shadows'], project_type: 'shader', versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/shader-packs' }
 ]
 
 const mockModpacks: ModrinthProject[] = [
   { project_id: 'adventuria', slug: 'adventuria', title: 'Adventuria', description: 'Большое приключение с магией, research и исследованием мира.', icon_url: icon('A', '#059669'), downloads: 2_400_000, follow_count: 12_000, categories: ['forge'], project_type: 'modpack', versions: ['1.20.1'] },
   { project_id: 'create-astral', slug: 'create-astral', title: 'Create: Astral', description: 'Инженерный модпак с автоматизацией и космосом.', icon_url: icon('C', '#2563eb'), downloads: 1_800_000, follow_count: 9_300, categories: ['fabric'], project_type: 'modpack', versions: ['1.20.1'] },
-  { project_id: 'vl-reforged', slug: 'vl-reforged', title: 'Vault Hunters Reforged', description: 'Модпак с подземельями, задачами и RPG-прогрессией.', icon_url: icon('V', '#dc2626'), downloads: 3_600_000, follow_count: 18_000, categories: ['forge'], project_type: 'modpack', versions: ['1.20.1'] }
+  { project_id: 'vl-reforged', slug: 'vl-reforged', title: 'Vault Hunters Reforged', description: 'Модпак с подземельями, задачами и RPG-прогрессией.', icon_url: icon('V', '#dc2626'), downloads: 3_600_000, follow_count: 18_000, categories: ['forge'], project_type: 'modpack', versions: ['1.20.1'] },
+  { project_id: '436591', slug: 'all-the-mods-curseforge', title: 'All the Mods 10', description: 'Большой CurseForge-модпак с автоматизацией и приключениями.', icon_url: icon('ATM', '#7c3aed'), downloads: 4_100_000, follow_count: 22_000, categories: ['forge'], project_type: 'modpack', versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/modpacks/all-the-mods-10', fileId: 5100000 }
 ]
 
 const WORLD_PAGE_SIZE = 18
@@ -198,6 +205,11 @@ const mockWorlds: WorldProject[] = [
   { project_id: 'skyblock-islands', slug: 'skyblock-islands', title: 'Skyblock Islands', description: 'Архипелаг островов с шахтами и заданиями на выживание.', icon_url: icon('S', '#2563eb'), downloads: 1_250_000, follow_count: 7_800, categories: ['skyblock'], project_type: 'world', versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/worlds' },
   { project_id: 'ancient-temple', slug: 'ancient-temple', title: 'Храм древних', description: 'Приключенческая карта с подземельями, ловушками и сокровищами.', icon_url: icon('Х', '#b45309'), downloads: 460_000, follow_count: 2_100, categories: ['adventure'], project_type: 'world', versions: ['1.20.1'], source: 'curseforge', websiteUrl: 'https://www.curseforge.com/minecraft/worlds' }
 ]
+
+/** Mock catalogs contain both sources; projects without `source` are Modrinth. */
+function matchesSource(project: ModrinthProject, source?: CatalogSourceFilter): boolean {
+  return !source || source === 'all' || (project.source ?? 'modrinth') === source
+}
 
 function mockState(): AppState {
   const now = Date.now()
@@ -564,10 +576,10 @@ function createMock(): LauncherAPI {
     deleteMod: async (profileId, fileName) => {
       modsByProfile[profileId] = modsFor(profileId).filter((mod) => mod.fileName !== fileName)
     },
-    searchMods: async (query, gameVersion, loader, offset = 0, categories = []) => {
+    searchMods: async (query, gameVersion, loader, offset = 0, categories = [], source) => {
       await wait(260)
       const normalized = query.trim().toLowerCase()
-      let result = mockProjects
+      let result = mockProjects.filter((project) => matchesSource(project, source))
       if (normalized) {
         result = result.filter((project) =>
           `${project.title} ${project.description} ${project.categories.join(' ')}`.toLowerCase().includes(normalized)
@@ -603,23 +615,25 @@ function createMock(): LauncherAPI {
       await wait(180)
       return mockProjectVersions(projectId)
     },
-    searchModpacks: async (query, offset = 0, sort = 'relevance') => {
+    searchModpacks: async (query, offset = 0, sort = 'relevance', source) => {
       await wait(220)
       const normalized = query.trim().toLowerCase()
+      const bySource = mockModpacks.filter((pack) => matchesSource(pack, source))
       const filtered = normalized
-        ? mockModpacks.filter((pack) => `${pack.title} ${pack.description}`.toLowerCase().includes(normalized))
-        : mockModpacks
+        ? bySource.filter((pack) => `${pack.title} ${pack.description}`.toLowerCase().includes(normalized))
+        : bySource
       const ordered = sort === 'downloads' || sort === 'relevance'
         ? [...filtered].sort((a, b) => b.downloads - a.downloads)
         : filtered
       return ordered.slice(Math.max(0, offset), Math.max(0, offset) + 24)
     },
-    searchWorlds: async (query, offset = 0) => {
+    searchWorlds: async (query, offset = 0, source) => {
       await wait(220)
       const normalized = query.trim().toLowerCase()
+      const bySource = mockWorlds.filter((world) => matchesSource(world, source))
       const filtered = normalized
-        ? mockWorlds.filter((world) => `${world.title} ${world.description}`.toLowerCase().includes(normalized))
-        : mockWorlds
+        ? bySource.filter((world) => `${world.title} ${world.description}`.toLowerCase().includes(normalized))
+        : bySource
       return filtered.slice(Math.max(0, offset), Math.max(0, offset) + WORLD_PAGE_SIZE)
     },
     installWorld: async (_profileId, projectId) => {
@@ -1013,13 +1027,16 @@ function createMock(): LauncherAPI {
     searchCatalog: async (query: CatalogQuery) => {
       await wait(220)
       const normalized = query.query.trim().toLowerCase()
-      return mockCatalog.filter((project) => {
+      const filtered = mockCatalog.filter((project) => {
+        if (!matchesSource(project, query.source)) return false
         const kind = query.kind === 'modpack' ? 'modpack' : query.kind === 'datapack' ? 'datapack' : query.kind
         if (project.project_type !== kind) return false
         const categories = [...(query.categories ?? []), ...(query.category ? [query.category] : [])]
         if (categories.some((category) => !project.categories.includes(category))) return false
         return !normalized || `${project.title} ${project.description}`.toLowerCase().includes(normalized)
       })
+      const offset = Math.max(0, query.offset ?? 0)
+      return filtered.slice(offset, offset + (query.limit ?? 18))
     },
     installCatalogProject: async (profileId, kind, projectId, versionId) => {
       await mockProgress(t(kind === 'datapack' ? 'Установка набора данных' : 'Установка проекта'), kind === 'shader' ? 'mod' : 'modpack')

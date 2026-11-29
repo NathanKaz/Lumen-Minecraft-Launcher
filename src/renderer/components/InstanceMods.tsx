@@ -7,7 +7,8 @@ import { useLauncher } from '../store'
 import { Badge, Button, EmptyState, Modal, Select, Spinner, Toggle } from './ui'
 import { CategoryTags } from './CategoryTags'
 import { ProjectDetailPanel } from './ProjectDetailPanel'
-import type { ModInfo, ModIssue, ModIssueType, ModUpdateInfo, ModrinthProject } from '@shared/types'
+import { SourceBadge, SourceFilter } from './SourceFilter'
+import type { CatalogSourceFilter, ModInfo, ModIssue, ModIssueType, ModUpdateInfo, ModrinthProject } from '@shared/types'
 
 const PAGE_SIZE = 24
 
@@ -44,6 +45,7 @@ export function InstanceMods({ profileId }: { profileId: string }): JSX.Element 
   const profile = state?.profiles.find((item) => item.id === profileId) ?? null
   const [tab, setTab] = useState<'catalog' | 'installed'>('catalog')
   const [query, setQuery] = useState('')
+  const [source, setSource] = useState<CatalogSourceFilter>('all')
   const [gameVersion, setGameVersion] = useState(profile?.versionId ?? '')
   const [activeCategories, setActiveCategories] = useState<string[]>([])
   const [matchLoader, setMatchLoader] = useState(false)
@@ -121,7 +123,7 @@ export function InstanceMods({ profileId }: { profileId: string }): JSX.Element 
     let cancelled = false
     setLoading(true)
     const timer = setTimeout(() => {
-      void api.searchMods(query, versionFilter, loaderFilter, 0, activeCategories).then((result) => {
+      void api.searchMods(query, versionFilter, loaderFilter, 0, activeCategories, source).then((result) => {
         if (cancelled) return
         setProjects(result)
         setOffset(result.length)
@@ -139,12 +141,12 @@ export function InstanceMods({ profileId }: { profileId: string }): JSX.Element 
       cancelled = true
       clearTimeout(timer)
     }
-  }, [query, versionFilter, loaderFilter, categoryKey])
+  }, [query, versionFilter, loaderFilter, categoryKey, source])
 
   const loadMore = async () => {
     setLoadingMore(true)
     try {
-      const result = await api.searchMods(query, versionFilter, loaderFilter, offset, activeCategories)
+      const result = await api.searchMods(query, versionFilter, loaderFilter, offset, activeCategories, source)
       setProjects((current) => [...current, ...result])
       setOffset((current) => current + result.length)
       setHasMore(result.length >= PAGE_SIZE)
@@ -399,6 +401,7 @@ export function InstanceMods({ profileId }: { profileId: string }): JSX.Element 
                 onChange={(event) => setQuery(event.target.value)}
               />
             </div>
+            <SourceFilter value={source} onChange={setSource} />
             <div className="flex items-center gap-2">
               <SlidersHorizontal size={14} className="text-slate-600" />
               <Select
@@ -474,6 +477,7 @@ export function InstanceMods({ profileId }: { profileId: string }): JSX.Element 
                   </div>
                   <p className="mt-3 line-clamp-2 min-h-[36px] text-[11px] leading-relaxed text-slate-400">{t(project.description)}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
+                    <SourceBadge source={project.source} />
                     {project.categories.slice(0, 3).map((category) => <Badge key={category}>{category}</Badge>)}
                     {project.versions?.slice(0, 2).map((version) => <Badge key={version} tone="amber">{version}</Badge>)}
                   </div>

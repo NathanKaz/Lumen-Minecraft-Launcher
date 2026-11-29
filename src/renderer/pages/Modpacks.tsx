@@ -6,7 +6,8 @@ import { api } from '../lib/api'
 import { useLauncher } from '../store'
 import { Badge, Button, EmptyState, Modal, SectionHeader, Select, Spinner } from '../components/ui'
 import { ProjectDetailPanel } from '../components/ProjectDetailPanel'
-import type { ModpackSort, ModrinthProject } from '@shared/types'
+import { SourceBadge, SourceFilter } from '../components/SourceFilter'
+import type { CatalogSourceFilter, ModpackSort, ModrinthProject } from '@shared/types'
 
 const PAGE_SIZE = 24
 
@@ -14,6 +15,7 @@ export function Modpacks({ embedded = false }: { embedded?: boolean }): JSX.Elem
   const { state, busy, setBusy, refresh, pushToast } = useLauncher()
   const [packs, setPacks] = useState<ModrinthProject[]>([])
   const [query, setQuery] = useState('')
+  const [source, setSource] = useState<CatalogSourceFilter>('all')
   const [sort, setSort] = useState<ModpackSort>('relevance')
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -30,7 +32,7 @@ export function Modpacks({ embedded = false }: { embedded?: boolean }): JSX.Elem
     let cancelled = false
     setLoading(true)
     const timer = setTimeout(() => {
-      void api.searchModpacks(query, 0, sort).then((result) => {
+      void api.searchModpacks(query, 0, sort, source).then((result) => {
         if (!cancelled) {
           setPacks(result)
           setOffset(result.length)
@@ -49,12 +51,12 @@ export function Modpacks({ embedded = false }: { embedded?: boolean }): JSX.Elem
       cancelled = true
       clearTimeout(timer)
     }
-  }, [query, sort])
+  }, [query, sort, source])
 
   const loadMore = async () => {
     setLoadingMore(true)
     try {
-      const result = await api.searchModpacks(query, offset, sort)
+      const result = await api.searchModpacks(query, offset, sort, source)
       setPacks((current) => [...current, ...result])
       setOffset((current) => current + result.length)
       setHasMore(result.length >= PAGE_SIZE)
@@ -173,6 +175,7 @@ export function Modpacks({ embedded = false }: { embedded?: boolean }): JSX.Elem
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input className="input py-2 pl-9 text-xs" placeholder={t("Поиск модпаков")} value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
+        <SourceFilter value={source} onChange={setSource} />
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-slate-600">{t('Сортировка')}</span>
           <Select
@@ -222,9 +225,10 @@ export function Modpacks({ embedded = false }: { embedded?: boolean }): JSX.Elem
               <div className="p-4">
                 <div className="truncate text-sm font-bold text-white">{pack.title}</div>
                 <p className="mt-2 line-clamp-2 min-h-[34px] text-[11px] leading-relaxed text-slate-400">{t(pack.description)}</p>
-                <div className="mt-3 flex items-center justify-between text-[10px] text-slate-600">
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] text-slate-600">
+                  <SourceBadge source={pack.source} />
                   <span>{t('{count}M загрузок', { count: (pack.downloads / 1e6).toFixed(1) })}</span>
-                  <span>{pack.categories.slice(0, 2).join(' · ')}</span>
+                  <span className="ml-auto">{pack.categories.slice(0, 2).join(' · ')}</span>
                 </div>
                 <Button
                   variant="primary"

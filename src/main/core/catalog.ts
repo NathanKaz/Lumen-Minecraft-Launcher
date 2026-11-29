@@ -8,7 +8,8 @@ import { emitProgress, emitToast } from './events'
 import { getState } from './store'
 import { installModpackFromModrinth } from './modpacks'
 import { setPackEnabled } from './skins'
-import type { CatalogKind, CatalogQuery, ModrinthProject } from '@shared/types'
+import { installCurseforgeProject, isCurseforgeId } from './curseforge'
+import type { CatalogKind, ModVersionInfo, ModrinthProject, ModrinthProjectDetails } from '@shared/types'
 
 const API = 'https://api.modrinth.com/v2'
 
@@ -27,44 +28,6 @@ interface CatalogVersion {
 
 function safeFileName(value: string): string {
   return path.basename(value).replace(/[^a-zA-Z0-9а-яА-ЯёЁ_\-. ]/g, '_').slice(0, 120) || 'pack.zip'
-}
-
-/** Searches one of the supported Modrinth catalogs with optional compatibility filters. */
-export async function searchCatalog(query: CatalogQuery): Promise<ModrinthProject[]> {
-  const facets: string[][] = [[`project_type:${query.kind}`]]
-  const categories = [...(query.categories ?? []), ...(query.category ? [query.category] : [])]
-  for (const category of new Set(categories)) facets.push([`categories:${category}`])
-  if (query.loader && query.loader !== 'vanilla' && query.kind !== 'shader') {
-    facets.push([`categories:${query.loader}`])
-  }
-  if (query.gameVersion) facets.push([`versions:${query.gameVersion}`])
-
-  const params = new URLSearchParams({
-    query: query.query,
-    limit: '18',
-    offset: String(Math.max(0, query.offset ?? 0)),
-    index: query.query.trim() ? 'relevance' : 'downloads',
-    facets: JSON.stringify(facets)
-  })
-  try {
-    const result = await fetchJson<{ hits: ModrinthProject[] }>(`${API}/search?${params}`)
-    return result.hits
-  } catch {
-    // Too many facets can fail on older proxies; retry with the bare type filter.
-    try {
-      const fallback = new URLSearchParams({
-        query: query.query,
-        limit: '18',
-        offset: String(Math.max(0, query.offset ?? 0)),
-        index: query.query.trim() ? 'relevance' : 'downloads',
-        facets: JSON.stringify([[`project_type:${query.kind}`]])
-      })
-      const result = await fetchJson<{ hits: ModrinthProject[] }>(`${API}/search?${fallback}`)
-      return result.hits
-    } catch {
-      return []
-    }
-  }
 }
 
 async function latestVersion(projectId: string, versionId?: string): Promise<CatalogVersion | undefined> {
@@ -124,7 +87,7 @@ async function downloadPack(
   }
 }
 
-/** Installs a Modrinth project: modpacks become new instances, other content goes into the given one. */
+/** Installs a catalog project: modpacks become new instances, other content goes into the given one. */
 export async function installCatalogProject(
   profileId: string,
   kind: CatalogKind,
@@ -132,6 +95,10 @@ export async function installCatalogProject(
   opts?: { signal?: AbortSignal; taskId?: string },
   versionId?: string
 ): Promise<void> {
+  if (isCurseforgeId(projectId)) {
+    await installCurseforgeProject(profileId, kind, projectId, opts, versionId)
+    return
+  }
   if (kind === 'modpack') {
     await installModpackFromModrinth(projectId, opts)
     return

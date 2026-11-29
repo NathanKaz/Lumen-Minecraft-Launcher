@@ -5,7 +5,8 @@ import { t } from '../lib/i18n'
 import { api, isMock } from '../lib/api'
 import { useLauncher } from '../store'
 import { Badge, Button, EmptyState, Spinner } from './ui'
-import type { WorldProject } from '@shared/types'
+import { SourceBadge, SourceFilter } from './SourceFilter'
+import type { CatalogSourceFilter, WorldProject } from '@shared/types'
 
 const PAGE_SIZE = 18
 
@@ -14,6 +15,7 @@ export function WorldCatalog({ profileId, gameVersion }: { profileId: string; ga
   const { state, setPage, pushToast } = useLauncher()
   const keyConfigured = Boolean(state?.settings.curseforgeApiKey?.trim())
   const [query, setQuery] = useState('')
+  const [source, setSource] = useState<CatalogSourceFilter>('all')
   const [worlds, setWorlds] = useState<WorldProject[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -28,7 +30,7 @@ export function WorldCatalog({ profileId, gameVersion }: { profileId: string; ga
     setLoading(true)
     setError('')
     const timer = setTimeout(() => {
-      void api.searchWorlds(query, 0).then((result) => {
+      void api.searchWorlds(query, 0, source).then((result) => {
         if (cancelled) return
         setWorlds(result)
         setOffset(result.length)
@@ -46,12 +48,12 @@ export function WorldCatalog({ profileId, gameVersion }: { profileId: string; ga
       cancelled = true
       clearTimeout(timer)
     }
-  }, [query, keyConfigured])
+  }, [query, keyConfigured, source])
 
   const loadMore = async () => {
     setLoadingMore(true)
     try {
-      const result = await api.searchWorlds(query, offset)
+      const result = await api.searchWorlds(query, offset, source)
       setWorlds((current) => [...current, ...result])
       setOffset((current) => current + result.length)
       setHasMore(result.length >= PAGE_SIZE)
@@ -101,6 +103,11 @@ export function WorldCatalog({ profileId, gameVersion }: { profileId: string; ga
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
+        <SourceFilter
+          value={source}
+          onChange={setSource}
+          note={source === 'modrinth' ? t('У Modrinth нет готовых миров.') : undefined}
+        />
       </div>
 
       {error && (
@@ -131,6 +138,7 @@ export function WorldCatalog({ profileId, gameVersion }: { profileId: string; ga
                   <div className="truncate text-sm font-bold text-white">{world.title}</div>
                   <p className="mt-2 line-clamp-2 min-h-[34px] text-[11px] leading-relaxed text-slate-400">{t(world.description)}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
+                    <SourceBadge source={world.source} />
                     {world.categories.slice(0, 2).map((category) => <Badge key={category}>{category}</Badge>)}
                     {world.versions?.slice(0, 2).map((version) => <Badge key={version} tone="amber">{version}</Badge>)}
                   </div>

@@ -105,7 +105,7 @@ export function Settings(): JSX.Element {
   )
   const showGeneral = matchesSection(
     t('Общее'),
-    `${t('Проверять обновления')} ${t('Язык интерфейса')} ${t('Повторить мастер первого запуска')} ${t('Client ID приложения Azure')} ${t('Ключ API CurseForge')} general language обновления язык setup wizard microsoft msa client id azure curseforge world worlds key`
+    `${t('Проверять обновления')} ${t('Язык интерфейса')} ${t('Повторить мастер первого запуска')} ${t('Client ID приложения Azure')} ${t('Ключ API CurseForge')} general language обновления язык setup wizard microsoft msa client id azure curseforge world worlds mods modpacks resourcepack shader data pack key catalog`
   )
   const showBackups = matchesSection(
     t('Бэкапы по расписанию'),
@@ -471,7 +471,7 @@ export function Settings(): JSX.Element {
               <label className="label flex items-center gap-1.5" htmlFor="curseforge-api-key">
                 <KeyRound size={13} className="text-mint-400" />
                 {t('Ключ API CurseForge')}
-                <Tooltip content={t('Нужен для каталога готовых миров CurseForge. Получите ключ в консоли разработчика CurseForge.')}>
+                <Tooltip content={t('Нужен для каталогов CurseForge: миры, моды, модпаки, наборы данных, текстуры и шейдеры. Получите ключ в консоли разработчика CurseForge.')}>
                   <HelpCircle size={13} className="text-slate-600" />
                 </Tooltip>
               </label>
@@ -486,7 +486,7 @@ export function Settings(): JSX.Element {
                 onChange={(event) => void update({ curseforgeApiKey: event.target.value.trim() })}
               />
               <p className="text-[10px] leading-relaxed text-slate-500">
-                {t('Нужен для каталога готовых миров CurseForge. Получите ключ в консоли разработчика CurseForge.')}{' '}
+                {t('Нужен для каталогов CurseForge: миры, моды, модпаки, наборы данных, текстуры и шейдеры. Получите ключ в консоли разработчика CurseForge.')}{' '}
                 <button
                   type="button"
                   onClick={() => void api.openExternal(CURSEFORGE_CONSOLE)}

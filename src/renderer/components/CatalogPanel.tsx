@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ChevronDown, Download, Layers, Loader2, Package, Search, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
+import { ChevronDown, Download, Globe2, Layers, Loader2, Package, Search, SlidersHorizontal, Sparkles, Trash2, Wrench } from 'lucide-react'
 import { t } from '../lib/i18n'
 import { api } from '../lib/api'
 import { useLauncher } from '../store'
 import { Badge, Button, EmptyState, Select, Spinner } from './ui'
 import { CategoryTags } from './CategoryTags'
 import { ProjectDetailPanel } from './ProjectDetailPanel'
-import type { CatalogKind, ModrinthProject, PackInfo } from '@shared/types'
+import { SourceBadge, SourceFilter } from './SourceFilter'
+import type { CatalogKind, CatalogSourceFilter, ModrinthProject, PackInfo } from '@shared/types'
 
 const PAGE_SIZE = 18
 
@@ -24,6 +25,8 @@ const SHADER_CATEGORIES: Array<{ id: string; label: string }> = [
 ]
 
 const ICONS: Record<CatalogKind, typeof Package> = {
+  mod: Wrench,
+  world: Globe2,
   modpack: Package,
   datapack: Layers,
   resourcepack: Sparkles,
@@ -48,6 +51,7 @@ export function CatalogPanel({
   const { state, versions, pushToast } = useLauncher()
   const profile = state?.profiles.find((item) => item.id === profileId)
   const [query, setQuery] = useState('')
+  const [source, setSource] = useState<CatalogSourceFilter>('all')
   const [matchVersion, setMatchVersion] = useState(false)
   const [matchLoader, setMatchLoader] = useState(false)
   const [projects, setProjects] = useState<ModrinthProject[]>([])
@@ -98,7 +102,8 @@ export function CatalogPanel({
         categories: selectedCategories,
         gameVersion: effectiveVersion,
         loader: matchLoader ? profile?.loader : undefined,
-        offset: 0
+        offset: 0,
+        source
       }).then((result) => {
         if (cancelled) return
         setProjects(result)
@@ -117,7 +122,7 @@ export function CatalogPanel({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [kind, query, selectedCategory, categoryKey, effectiveVersion, matchLoader, profile?.loader])
+  }, [kind, query, selectedCategory, categoryKey, effectiveVersion, matchLoader, profile?.loader, source])
 
   const loadMore = async () => {
     setLoadingMore(true)
@@ -129,7 +134,8 @@ export function CatalogPanel({
         categories: selectedCategories,
         gameVersion: effectiveVersion,
         loader: matchLoader ? profile?.loader : undefined,
-        offset
+        offset,
+        source
       })
       setProjects((current) => [...current, ...result])
       setOffset((current) => current + result.length)
@@ -196,6 +202,7 @@ export function CatalogPanel({
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
+        <SourceFilter value={source} onChange={setSource} />
         {kind === 'shader' ? (
           <div className="flex items-center gap-2">
             <SlidersHorizontal size={14} className="text-slate-600" />
@@ -284,6 +291,7 @@ export function CatalogPanel({
                 </div>
                 <p className="mt-3 line-clamp-2 min-h-[34px] text-[11px] leading-relaxed text-slate-400">{t(project.description)}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
+                  <SourceBadge source={project.source} />
                   {project.categories.slice(0, 3).map((item) => <Badge key={item}>{item}</Badge>)}
                   {project.versions?.slice(0, 2).map((item) => <Badge key={item} tone="amber">{item}</Badge>)}
                 </div>

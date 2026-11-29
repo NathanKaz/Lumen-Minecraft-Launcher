@@ -1158,11 +1158,18 @@ const en: Record<string, string> = {
   'Технологии': 'Built with',
   'Каталог данных': 'Data directory',
 
-  // CurseForge world catalog and modpack pagination
+  // Combined CurseForge + Modrinth catalogs
   'Ключ API CurseForge': 'CurseForge API key',
-  'Нужен для каталога готовых миров CurseForge. Получите ключ в консоли разработчика CurseForge.':
-    'Required for the CurseForge ready-made world catalog. Get a key from the CurseForge developer console.',
+  'Нужен для каталогов CurseForge: миры, моды, модпаки, наборы данных, текстуры и шейдеры. Получите ключ в консоли разработчика CurseForge.':
+    'Required for the CurseForge catalogs: worlds, mods, modpacks, data packs, textures and shaders. Get a key from the CurseForge developer console.',
   'Укажите ключ API CurseForge в настройках лаунчера.': 'Set the CurseForge API key in launcher Settings.',
+  'Для этого каталога нужен ключ API CurseForge в настройках лаунчера.':
+    'This catalog requires a CurseForge API key in launcher Settings.',
+  'Настроить ключ CurseForge': 'Configure CurseForge key',
+  'Все источники': 'All sources',
+  'Только Modrinth': 'Modrinth only',
+  'Только CurseForge': 'CurseForge only',
+  'У Modrinth нет готовых миров.': 'Modrinth has no ready-made worlds.',
   'Ключ не задан': 'No key configured',
   'Настроить': 'Configure',
   'Каталог миров CurseForge': 'CurseForge world catalog',
@@ -1181,6 +1188,32 @@ const en: Record<string, string> = {
   'По соответствию': 'Relevance',
   'Недавно обновлённые': 'Recently updated',
   'Новые': 'Newest',
+
+  // CurseForge project installation
+  'Скачивание {name}': 'Downloading {name}',
+  'Архив содержит небезопасные пути': 'Archive contains unsafe paths',
+  'У проекта CurseForge нет файла для установки': 'This CurseForge project has no installable file',
+  'Архив модпака CurseForge не содержит manifest.json': 'CurseForge modpack archive does not contain manifest.json',
+  'Не удалось определить версию Minecraft в модпаке CurseForge':
+    'Could not determine the Minecraft version in the CurseForge modpack',
+  'Подготовка модпака CurseForge': 'Preparing CurseForge modpack',
+  'Модпак CurseForge': 'CurseForge modpack',
+  'Скачивание модпака CurseForge': 'Downloading CurseForge modpack',
+  'Скачивание мода CurseForge': 'Downloading CurseForge mod',
+  'Скачивание файла CurseForge': 'Downloading CurseForge file',
+  'Мод CurseForge установлен в сборку': 'CurseForge mod installed into the instance',
+
+  // Demo catalog descriptions from CurseForge
+  'Рюкзаки с улучшениями, автоматизацией и большим хранилищем.':
+    'Backpacks with upgrades, automation and plenty of storage.',
+  'Просмотр рецептов и предметов из CurseForge.': 'Browse recipes and items from CurseForge.',
+  'Набор данных с новыми рецептами и башнями крафта.':
+    'A data pack with new recipes and crafting towers.',
+  'Текстуры и звуки для средневекового выживания.': 'Textures and sounds for medieval survival.',
+  'Тёплое освещение, детализированная вода и мягкие тени.':
+    'Warm lighting, detailed water and soft shadows.',
+  'Большой CurseForge-модпак с автоматизацией и приключениями.':
+    'A large CurseForge modpack with automation and adventure.',
 
   // Existing untranslated runtime strings
   'CurseForge': 'CurseForge',

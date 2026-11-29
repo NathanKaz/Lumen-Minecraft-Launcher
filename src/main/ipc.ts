@@ -32,7 +32,8 @@ import {
   setModsEnabled,
   toggleMod
 } from './core/mods'
-import { getProjectDetails, getProjectVersions, installMod, searchMods, searchModpacks } from './core/modrinth'
+import { getProjectDetails, getProjectVersions, installMod } from './core/modrinth'
+import { searchMods, searchModpacks, searchWorlds } from './core/catalogSearch'
 import {
   copyWorld,
   deleteWorld,
@@ -40,8 +41,7 @@ import {
   importWorldFile,
   installWorld,
   listWorlds,
-  renameWorld,
-  searchWorlds
+  renameWorld
 } from './core/worlds'
 import {
   installModpackFromFile,
@@ -67,7 +67,9 @@ import { backupAllProfiles, createBackup, deleteBackup, listBackups, restoreBack
 import { exportProfiles, importProfiles } from './core/profileTransfer'
 import { deletePack, installPack, listPacks, togglePack } from './core/packs'
 import { checkModUpdates, updateAllMods, updateMod } from './core/modUpdates'
-import { installCatalogProject, searchCatalog } from './core/catalog'
+import { installCatalogProject } from './core/catalog'
+import { searchCatalog } from './core/catalogSearch'
+import { getCurseforgeProjectDetails, getCurseforgeVersions, installCurseforgeProject, isCurseforgeId } from './core/curseforge'
 import { analyzeCrash, getLogFiles, listCrashReports, readLogFile } from './core/diagnostics'
 import { importDroppedFile } from './core/fileDrop'
 import { detectImportSources, importLauncherProfile } from './core/importLaunchers'
@@ -182,29 +184,46 @@ export function registerIpc(): void {
   handle(IPC.toggleMod, (id: string, fileName: string) => toggleMod(id, fileName))
   handle(IPC.deleteMod, (id: string, fileName: string) => deleteMod(id, fileName))
   handle(IPC.installModFile, (id: string, source: string) => copyModFile(id, source))
-  handle(IPC.searchMods, (query: string, gameVersion?: string, loader?: string, offset?: number, categories?: string[]) =>
-    searchMods(query, gameVersion, loader, offset, categories)
-  )
+  handle(IPC.searchMods, (
+    query: string,
+    gameVersion?: string,
+    loader?: string,
+    offset?: number,
+    categories?: string[],
+    source?: Parameters<typeof searchMods>[5]
+  ) => searchMods(query, gameVersion, loader, offset, categories, source))
   handle(IPC.installMod, (id: string, projectId: string, versionId?: string) =>
     runTaskAndWait({
       label: msg('Установка мода'),
       phase: 'mod',
-      run: ({ signal, taskId }) => installMod(id, projectId, versionId, { signal, taskId })
+      run: ({ signal, taskId }) => isCurseforgeId(projectId)
+        ? installCurseforgeProject(id, 'mod', projectId, { signal, taskId }, versionId)
+        : installMod(id, projectId, versionId, { signal, taskId })
     })
   )
-  handle(IPC.searchModpacks, (query: string, offset?: number, sort?: Parameters<typeof searchModpacks>[2]) =>
-    searchModpacks(query, offset, sort)
-  )
-  handle(IPC.searchWorlds, (query: string, offset?: number) => searchWorlds(query, offset))
+  handle(IPC.searchModpacks, (
+    query: string,
+    offset?: number,
+    sort?: Parameters<typeof searchModpacks>[2],
+    source?: Parameters<typeof searchModpacks>[3]
+  ) => searchModpacks(query, offset, sort, source))
+  handle(IPC.searchWorlds, (query: string, offset?: number, source?: Parameters<typeof searchWorlds>[2]) =>
+    searchWorlds(query, offset, source))
   handle(IPC.installWorld, (profileId: string, projectId: string, gameVersion?: string) =>
     runTaskAndWait({
       label: msg('Установка мира'),
       phase: 'world',
-      run: ({ signal, taskId }) => installWorld(profileId, projectId, { signal, taskId }, gameVersion)
+      run: ({ signal, taskId }) => isCurseforgeId(projectId)
+        ? installCurseforgeProject(profileId, 'world', projectId, { signal, taskId })
+        : installWorld(profileId, projectId, { signal, taskId })
     })
   )
-  handle(IPC.getProjectDetails, (projectId: string) => getProjectDetails(projectId))
-  handle(IPC.getProjectVersions, (projectId: string) => getProjectVersions(projectId))
+  handle(IPC.getProjectDetails, (projectId: string) => isCurseforgeId(projectId)
+    ? getCurseforgeProjectDetails(projectId)
+    : getProjectDetails(projectId))
+  handle(IPC.getProjectVersions, (projectId: string) => isCurseforgeId(projectId)
+    ? getCurseforgeVersions(projectId)
+    : getProjectVersions(projectId))
   handle(IPC.installModpack, () =>
     runTaskAndWait({
       label: msg('Установка модпака'),
@@ -223,7 +242,9 @@ export function registerIpc(): void {
     runTaskAndWait({
       label: msg('Установка модпака'),
       phase: 'modpack',
-      run: ({ signal, taskId }) => installModpackFromModrinth(projectId, { signal, taskId })
+      run: ({ signal, taskId }) => isCurseforgeId(projectId)
+        ? installCurseforgeProject('', 'modpack', projectId, { signal, taskId })
+        : installModpackFromModrinth(projectId, { signal, taskId })
     })
   )
   handle(IPC.installModpackFromUrl, (url: string) =>
@@ -331,7 +352,7 @@ export function registerIpc(): void {
   handle(IPC.renameWorld, (profileId: string, dirName: string, name: string) => renameWorld(profileId, dirName, name))
   handle(IPC.deleteWorld, (profileId: string, dirName: string) => deleteWorld(profileId, dirName))
 
-  // Modrinth catalogs
+  // Combined Modrinth + CurseForge catalogs
   handle(IPC.searchCatalog, (query: Parameters<typeof searchCatalog>[0]) => searchCatalog(query))
   handle(IPC.installCatalogProject, (profileId: string, kind: Parameters<typeof installCatalogProject>[1], projectId: string, versionId?: string) =>
     runTaskAndWait({

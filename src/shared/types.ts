@@ -261,6 +261,8 @@ export interface ModVersionInfo {
   }>
 }
 
+export type CatalogProjectSource = 'modrinth' | 'curseforge'
+
 export interface ModrinthProject {
   project_id: string
   slug: string
@@ -276,6 +278,10 @@ export interface ModrinthProject {
   client_side?: string
   server_side?: string
   versions?: string[]
+  /** CurseForge projects share this shape so catalogs can mix both sources. */
+  source?: CatalogProjectSource
+  websiteUrl?: string
+  fileId?: number
 }
 
 export interface ModrinthGalleryImage {
@@ -301,7 +307,7 @@ export interface ModrinthProjectDetails extends ModrinthProject {
 
 /** Ready-made world from CurseForge (Modrinth has no `world` project type). */
 export interface WorldProject extends ModrinthProject {
-  source: 'curseforge' | 'modrinth'
+  source: CatalogProjectSource
   websiteUrl?: string
   fileId?: number
 }
@@ -465,8 +471,10 @@ export interface WorldInfo {
   iconUrl?: string
 }
 
-/** Modrinth project types the launcher can install into an instance. */
-export type CatalogKind = 'modpack' | 'datapack' | 'resourcepack' | 'shader'
+/** Project types available in the combined Modrinth + CurseForge catalogs. */
+export type CatalogKind = 'mod' | 'world' | 'modpack' | 'datapack' | 'resourcepack' | 'shader'
+
+export type CatalogSourceFilter = 'all' | CatalogProjectSource
 
 export interface CatalogQuery {
   kind: CatalogKind
@@ -478,6 +486,10 @@ export interface CatalogQuery {
   /** Several Modrinth category facets, combined with AND. */
   categories?: string[]
   offset?: number
+  /** Number of projects per page; used to page through both sources at once. */
+  limit?: number
+  source?: CatalogSourceFilter
+  sort?: ModpackSort
 }
 
 export type ModIssueType = 'duplicate' | 'loader' | 'version' | 'unknown' | 'disabled'
@@ -596,14 +608,14 @@ export interface LauncherAPI {
   installModFile(profileId: string, path: string): Promise<void>
   toggleMod(profileId: string, fileName: string): Promise<void>
   deleteMod(profileId: string, fileName: string): Promise<void>
-  searchMods(query: string, gameVersion?: string, loader?: string, offset?: number, categories?: string[]): Promise<ModrinthProject[]>
-  /** Installs a mod, optionally pinning one exact Modrinth version. */
+  searchMods(query: string, gameVersion?: string, loader?: string, offset?: number, categories?: string[], source?: CatalogSourceFilter): Promise<ModrinthProject[]>
+  /** Installs a mod, optionally pinning one exact project version. */
   installMod(profileId: string, projectId: string, versionId?: string): Promise<void>
-  /** All published versions of a Modrinth project, for the version selector. */
+  /** All published versions of a project, for the version selector. */
   getProjectVersions(projectId: string): Promise<ModVersionInfo[]>
-  searchModpacks(query: string, offset?: number, sort?: ModpackSort): Promise<ModrinthProject[]>
+  searchModpacks(query: string, offset?: number, sort?: ModpackSort, source?: CatalogSourceFilter): Promise<ModrinthProject[]>
   /** Searches ready-made worlds; requires a CurseForge API key for real results. */
-  searchWorlds(query: string, offset?: number): Promise<WorldProject[]>
+  searchWorlds(query: string, offset?: number, source?: CatalogSourceFilter): Promise<WorldProject[]>
   getProjectDetails(projectId: string): Promise<ModrinthProjectDetails>
   /** Installs a .mrpack as a new instance; existing builds are not modified. */
   installModpack(): Promise<void>
@@ -682,7 +694,7 @@ export interface LauncherAPI {
   renameWorld(profileId: string, dirName: string, name: string): Promise<void>
   deleteWorld(profileId: string, dirName: string): Promise<void>
 
-  // Modrinth catalogs (modpacks, datapacks, resource packs, shaders)
+  // Combined Modrinth + CurseForge catalogs
   searchCatalog(query: CatalogQuery): Promise<ModrinthProject[]>
   installCatalogProject(profileId: string, kind: CatalogKind, projectId: string, versionId?: string): Promise<void>
 
