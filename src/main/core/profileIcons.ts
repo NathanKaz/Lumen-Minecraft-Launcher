@@ -4,6 +4,7 @@ import { dialog, nativeImage } from 'electron'
 import { msg } from './i18n'
 import { instanceDir } from './paths'
 import { getState, updateProfile } from './store'
+import { refreshProfileShortcut } from './shortcuts'
 import { PROFILE_ICON_FILE } from '@shared/icons'
 import type { AppState } from '@shared/types'
 
@@ -45,14 +46,18 @@ export async function importProfileIcon(profileId: string): Promise<AppState> {
   if (png.length > MAX_STORED_BYTES) throw new Error(msg('Иконка слишком большая после обработки'))
 
   await fs.outputFile(iconPath(profileId), png)
-  return updateProfile(profileId, { iconFile: PROFILE_ICON_FILE, icon: undefined })
+  const next = updateProfile(profileId, { iconFile: PROFILE_ICON_FILE, icon: undefined })
+  void refreshProfileShortcut(profileId)
+  return next
 }
 
 export async function clearProfileIcon(profileId: string): Promise<AppState> {
   const profile = getState().profiles.find((entry) => entry.id === profileId)
   if (!profile) throw new Error(msg('Сборка не найдена'))
   await fs.remove(iconPath(profileId))
-  return updateProfile(profileId, { iconFile: undefined })
+  const next = updateProfile(profileId, { iconFile: undefined })
+  void refreshProfileShortcut(profileId)
+  return next
 }
 
 /** Inline data URL, matching how skins, screenshots and world icons are rendered. */

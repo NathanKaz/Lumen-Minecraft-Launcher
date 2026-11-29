@@ -1538,7 +1538,8 @@ const en: Record<string, string> = {
   'Ярлыки можно создавать только в собранной версии лаунчера': 'Shortcuts can only be created in a packaged build of the launcher',
   'Сборка или игрок для ярлыка не найдены': 'The instance or player for this shortcut was not found',
   'Не удалось запустить сборку из ярлыка': 'Could not launch the instance from the shortcut',
-  'Не удалось преобразовать иконку ярлыка': 'Could not convert the shortcut icon'
+  'Не удалось преобразовать иконку ярлыка': 'Could not convert the shortcut icon',
+  'Не удалось обновить иконку ярлыка': 'Could not update the shortcut icon'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

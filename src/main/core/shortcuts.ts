@@ -1,4 +1,5 @@
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { app, dialog } from 'electron'
@@ -102,6 +103,50 @@ async function profileIconPng(profile: Profile): Promise<string | undefined> {
   return (await fs.pathExists(file)) ? file : undefined
 }
 
+/** Cached Windows icons use a content hash so a changed icon gets a fresh shell icon. */
+function shortcutIconId(profileId: string): string {
+  return profileId.replace(/[^a-zA-Z0-9-]/g, '_')
+}
+
+async function removeCachedIcons(profileId: string): Promise<void> {
+  const directory = path.join(dirs.cache, 'shortcuts')
+  if (!(await fs.pathExists(directory))) return
+  const pattern = new RegExp(`^${shortcutIconId(profileId)}-[0-9a-f]{12}\\.ico$`)
+  for (const entry of await fs.readdir(directory)) {
+    if (pattern.test(entry)) await fs.remove(path.join(directory, entry))
+  }
+}
+
+/** Windows shortcuts need .ico files; the instance icon is stored as PNG. */
+async function windowsShortcutIcon(profile: Profile): Promise<string | undefined> {
+  const png = await profileIconPng(profile)
+  if (!png) return undefined
+  const hash = crypto.createHash('sha256').update(await fs.readFile(png)).digest('hex').slice(0, 12)
+  const directory = path.join(dirs.cache, 'shortcuts')
+  const target = path.join(directory, `${shortcutIconId(profile.id)}-${hash}.ico`)
+  try {
+    await fs.ensureDir(directory)
+    await removeCachedIcons(profile.id)
+    const script = [
+      '$ErrorActionPreference = "Stop"',
+      'Add-Type -AssemblyName System.Drawing',
+      `$bmp = [System.Drawing.Bitmap]::FromFile(${powershellString(png)})`,
+      'try {',
+      '  $hicon = $bmp.GetHicon()',
+      '  try {',
+      '    $icon = [System.Drawing.Icon]::FromHandle($hicon)',
+      `    try { $icon.Save(${powershellString(target)}) } finally { $icon.Dispose() }`,
+      '  } finally { [System.Runtime.InteropServices.Marshal]::DestroyIcon($hicon) }',
+      '} finally { $bmp.Dispose() }'
+    ].join('\n')
+    await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script])
+    return target
+  } catch (error) {
+    emitLog('warn', `${msg('Не удалось преобразовать иконку ярлыка')}: ${String(error)}`)
+    return undefined
+  }
+}
+
 async function createLinuxShortcut(profile: Profile, target: string, executable: string): Promise<void> {
   const icon = await profileIconPng(profile) ?? appIconPath()
   const lines = [
@@ -121,6 +166,7 @@ async function createLinuxShortcut(profile: Profile, target: string, executable:
 }
 
 async function createWindowsShortcut(profile: Profile, target: string, executable: string): Promise<void> {
+  const icon = await windowsShortcutIcon(profile)
   // WScript.Shell keeps the shortcut pointing at the real executable, so it
   // follows app updates without regenerating the entry.
   const script = [
@@ -129,7 +175,7 @@ async function createWindowsShortcut(profile: Profile, target: string, executabl
     `$s.Arguments = ${powershellString(launchArguments(profile))}`,
     `$s.WorkingDirectory = ${powershellString(path.dirname(executable))}`,
     `$s.Description = ${powershellString(msg('Запустить сборку без лаунчера'))}`,
-    `$s.IconLocation = ${powershellString(`${executable},0`)}`,
+    `$s.IconLocation = ${powershellString(icon ? `${icon},0` : `${executable},0`)}`,
     '$s.Save()'
   ].join('; ')
   await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script])
@@ -148,7 +194,7 @@ async function createMacShortcut(profile: Profile, target: string, executable: s
     const converted = path.join(contents, 'Resources', 'icon.icns')
     try {
       await fs.ensureDir(path.dirname(converted))
-      await execFileAsync('sips', ['-z', '512', '512', icon, '--out', converted])
+      await execFileAsync('sips', ['-s', 'format', 'icns', '--resampleHeightWidthMax', '512', icon, '--out', converted])
       iconFile = 'icon.icns'
     } catch {
       emitLog('warn', msg('Не удалось преобразовать иконку ярлыка'))
@@ -179,16 +225,29 @@ export async function createProfileShortcut(profileId: string): Promise<string> 
   const executable = launcherExecutable()
   const target = shortcutPath(profile)
   await fs.ensureDir(path.dirname(target))
-  if (process.platform === 'darwin') await fs.remove(target)
+  // Replace rather than duplicate: a rename leaves the old name behind, and a
+  // changed icon needs the entry rewritten with the new icon location.
+  for (const existing of await existingShortcuts(profile.id)) await fs.remove(existing)
   if (process.platform === 'win32') await createWindowsShortcut(profile, target, executable)
   else if (process.platform === 'darwin') await createMacShortcut(profile, target, executable)
   else await createLinuxShortcut(profile, target, executable)
   return target
 }
 
+/** Keeps an already created shortcut in sync with its build name and icon. */
+export async function refreshProfileShortcut(profileId: string): Promise<void> {
+  if ((await existingShortcuts(profileId)).length === 0) return
+  try {
+    await createProfileShortcut(profileId)
+  } catch (error) {
+    emitLog('warn', `${msg('Не удалось обновить иконку ярлыка')}: ${String(error)}`)
+  }
+}
+
 export async function removeProfileShortcut(profileId: string): Promise<void> {
   const targets = await existingShortcuts(profileId)
   for (const target of targets) await fs.remove(target)
+  await removeCachedIcons(profileId)
 }
 
 /**

@@ -80,7 +80,7 @@ import { analyzeCrash, getLogFiles, listCrashReports, readLogFile } from './core
 import { importDroppedFile } from './core/fileDrop'
 import { detectImportSources, importLauncherProfile } from './core/importLaunchers'
 import { forgetMicrosoftToken, loginMicrosoft, logoutMicrosoft, refreshMicrosoft } from './core/msa'
-import { createProfileShortcut, removeProfileShortcut } from './core/shortcuts'
+import { createProfileShortcut, refreshProfileShortcut, removeProfileShortcut } from './core/shortcuts'
 
 function handle(channel: string, fn: (...args: any[]) => unknown): void {
   ipcMain.handle(channel, async (_event, ...args: unknown[]) => {
@@ -132,7 +132,11 @@ export function registerIpc(): void {
     }).then((result) => result.response === 0)
   })
   handle(IPC.createProfile, (profile: Profile) => createProfile(profile))
-  handle(IPC.updateProfile, (id: string, patch: Partial<Profile>) => updateProfile(id, patch))
+  handle(IPC.updateProfile, (id: string, patch: Partial<Profile>) => {
+    const next = updateProfile(id, patch)
+    if ('name' in patch || 'icon' in patch || 'iconFile' in patch) void refreshProfileShortcut(id)
+    return next
+  })
   handle(IPC.saveTemplate, (profileId: string, name: string) => saveTemplate(profileId, name))
   handle(IPC.deleteTemplate, (templateId: string) => deleteTemplate(templateId))
   handle(IPC.applyTemplate, (templateId: string) => applyTemplate(templateId))
