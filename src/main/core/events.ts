@@ -1,6 +1,6 @@
 import { BrowserWindow } from 'electron'
 import { EVENTS } from '@shared/ipc'
-import type { GameStatus, LogPayload, ProgressPayload, TaskInfo, ToastPayload } from '@shared/types'
+import type { GameMetricsMap, GameStatus, GameStatusMap, LogPayload, ProgressPayload, TaskInfo, ToastPayload } from '@shared/types'
 
 const logs: LogPayload[] = []
 const LOG_LIMIT = 800
@@ -31,6 +31,14 @@ export function emitLog(level: LogPayload['level'], message: string): void {
 
 export function emitGameStatus(status: GameStatus): void {
   send(EVENTS.gameStatus, status)
+}
+
+export function emitGameStatuses(statuses: GameStatusMap): void {
+  send(EVENTS.gameStatuses, statuses)
+}
+
+export function emitGameMetrics(metrics: GameMetricsMap): void {
+  send(EVENTS.gameMetrics, metrics)
 }
 
 export function emitToast(type: ToastPayload['type'], message: string): void {

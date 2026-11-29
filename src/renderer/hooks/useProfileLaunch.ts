@@ -10,12 +10,13 @@ import type { Profile } from '@shared/types'
  * so both controls stay in sync with the global game status.
  */
 export function useProfileLaunch(profile: Profile) {
-  const { state, busy, gameStatus, setBusy, refresh, pushToast } = useLauncher()
+  const { state, busy, gameStatuses, setBusy, refresh, pushToast } = useLauncher()
   const [installing, setInstalling] = useState(false)
 
   const current = state?.profiles.find((item) => item.id === profile.id) ?? profile
   const installed = isProfileInstalled(current, state ?? null)
-  const isPlaying = gameStatus === 'running' || gameStatus === 'starting'
+  const status = gameStatuses[current.id] ?? 'idle'
+  const isPlaying = status === 'running' || status === 'starting'
 
   const install = async () => {
     setInstalling(true)
@@ -32,7 +33,7 @@ export function useProfileLaunch(profile: Profile) {
 
   const play = async () => {
     if (isPlaying) {
-      await api.stopGame()
+      await api.stopProfile(current.id)
       return
     }
     if (!installed) {
@@ -47,5 +48,5 @@ export function useProfileLaunch(profile: Profile) {
     }
   }
 
-  return { current, installed, isPlaying, installing, install, play }
+  return { current, installed, status, isPlaying, installing, install, play }
 }

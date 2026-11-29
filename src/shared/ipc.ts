@@ -19,7 +19,10 @@ export const IPC = {
   launch: 'game:launch',
   launchIntoWorld: 'game:launchWorld',
   stopGame: 'game:stop',
+  stopProfile: 'game:stopProfile',
   getGameStatus: 'game:status',
+  getGameStatuses: 'game:statuses',
+  getGameMetrics: 'game:metrics',
   listMods: 'mods:list',
   installLocalMod: 'mods:installLocal',
   installModFile: 'mods:installFile',
@@ -134,6 +137,8 @@ export const EVENTS = {
   progressDone: 'event:progressDone',
   log: 'event:log',
   gameStatus: 'event:gameStatus',
+  gameStatuses: 'event:gameStatuses',
+  gameMetrics: 'event:gameMetrics',
   toast: 'event:toast',
   tasks: 'event:tasks'
 } as const

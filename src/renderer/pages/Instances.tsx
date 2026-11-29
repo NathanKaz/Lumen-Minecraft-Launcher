@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 're
 import { t } from '../lib/i18n'
 import { motion } from 'framer-motion'
 import {
-  Boxes, Check, ChevronRight, Download, FolderOpen, Gamepad2, GitCompare, GripVertical,
+  Activity, Boxes, Check, ChevronRight, Download, FolderOpen, Gamepad2, GitCompare, GripVertical,
   LayoutGrid, Layers3, List, Pencil, Play, Plus, Search, Settings, Square, Star, Trash2, Upload, Users, Wrench
 } from 'lucide-react'
 import { api } from '../lib/api'
@@ -88,7 +88,7 @@ function RenameField({ value, onCommit, onCancel }: {
 
 export function Instances(): JSX.Element {
   const {
-    state, versions, busy, gameStatus, setBusy, refresh, pushToast,
+    state, versions, busy, gameStatuses, gameMetrics, setBusy, refresh, pushToast,
     openProfile, removeProfile
   } = useLauncher()
   const [editing, setEditing] = useState<Profile | null>(null)
@@ -215,8 +215,9 @@ export function Instances(): JSX.Element {
   }
 
   const launch = async (profile: Profile) => {
-    if (gameStatus === 'running' || gameStatus === 'starting') {
-      await api.stopGame()
+    const status = gameStatuses[profile.id]
+    if (status === 'running' || status === 'starting') {
+      await api.stopProfile(profile.id)
       return
     }
     if (!isProfileInstalled(profile, state)) {
@@ -409,10 +410,18 @@ export function Instances(): JSX.Element {
   const openCardMenu = (event: MouseEvent, profile: Profile) => {
     event.preventDefault()
     event.stopPropagation()
+    const status = gameStatuses[profile.id]
+    const anyPlaying = Object.values(gameStatuses).some((value) => value === 'running' || value === 'starting')
     setMenu({
       x: event.clientX,
       y: event.clientY,
       items: [
+        ...(status === 'running' || status === 'starting'
+          ? [{ label: t('Остановить эту игру'), icon: <Square size={14} />, onClick: () => void api.stopProfile(profile.id) }]
+          : []),
+        ...(anyPlaying
+          ? [{ label: t('Остановить все игры'), icon: <Square size={14} />, onClick: () => void api.stopGame() }]
+          : []),
         { label: t("Открыть сборку"), icon: <ChevronRight size={14} />, onClick: () => void openProfile(profile.id) },
         {
           label: profile.favorite ? t('Убрать из избранного') : t('Добавить в избранное'),
@@ -495,7 +504,9 @@ export function Instances(): JSX.Element {
     const installed = isProfileInstalled(profile, state)
     const active = profile.id === state.selectedProfileId
     const group = profile.groupId ? groupsById.get(profile.groupId) : null
-    const isPlaying = (gameStatus === 'running' || gameStatus === 'starting') && active
+    const status = gameStatuses[profile.id] ?? 'idle'
+    const isPlaying = status === 'running' || status === 'starting'
+    const metrics = gameMetrics[profile.id]
     const memory = effectiveMemory(profile, state.settings)
     const isRenaming = renaming?.id === profile.id
 
@@ -621,6 +632,12 @@ export function Instances(): JSX.Element {
         }`}>
           <span>{t('{count} мин в игре', { count: profile.playtimeMinutes })}</span>
           <span>{t('{memory} МБ RAM', { memory })} {profile.memory === undefined && <span className="text-slate-600">{t("(глобально)")}</span>}</span>
+          {isPlaying && metrics && (
+            <span className="inline-flex items-center gap-1 text-mint-300" title={t('PID {pid}', { pid: metrics.pid })}>
+              <Activity size={11} />
+              {t('{cpu}% · {memory} МБ', { cpu: metrics.cpuPercent, memory: metrics.memoryMb })}
+            </span>
+          )}
         </div>
 
         <div className={`flex flex-wrap gap-2 ${view === 'grid' ? 'mt-4' : 'shrink-0'}`}>

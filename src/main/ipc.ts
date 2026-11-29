@@ -20,7 +20,7 @@ import {
 import { emitToast, emitLog, getLogs, clearLogs, uid } from './core/events'
 import { cancelTask, clearFinishedTasks, listTasks, pauseTask, resumeTask, runTaskAndWait } from './core/tasks'
 import { getVersionList, installProfile } from './core/versions'
-import { getStatus, launchGame, stopGame } from './core/launch'
+import { getGameMetrics, getGameStatuses, getStatus, isProfileRunning, launchGame, stopGame } from './core/launch'
 import { exportLauncherSettings, importLauncherSettings } from './core/settingsTransfer'
 import {
   analyzeMods,
@@ -129,6 +129,7 @@ export function registerIpc(): void {
 
   // Confirmation happens here so the native dialog shows exactly what will be deleted.
   handle(IPC.confirmDeleteProfile, async (id: string): Promise<boolean> => {
+    if (isProfileRunning(id)) throw new Error(msg('Сначала остановите эту сборку, чтобы удалить её файлы'))
     const summary = await deletionSummary(id)
     const detail = [
       msg("Безвозвратно удалятся:"),
@@ -179,7 +180,10 @@ export function registerIpc(): void {
   handle(IPC.launch, (id: string) => launchGame(id))
   handle(IPC.launchIntoWorld, (id: string, world: string) => launchGame(id, { world }))
   handle(IPC.stopGame, () => stopGame())
+  handle(IPC.stopProfile, (id: string) => stopGame(id))
   handle(IPC.getGameStatus, () => getStatus())
+  handle(IPC.getGameStatuses, () => getGameStatuses())
+  handle(IPC.getGameMetrics, () => getGameMetrics())
   handle(IPC.listMods, (id: string) => listMods(id))
   handle(IPC.toggleMod, (id: string, fileName: string) => toggleMod(id, fileName))
   handle(IPC.deleteMod, (id: string, fileName: string) => deleteMod(id, fileName))

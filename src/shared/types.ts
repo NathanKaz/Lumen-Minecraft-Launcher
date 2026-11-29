@@ -222,6 +222,18 @@ export interface LogPayload {
 }
 
 export type GameStatus = 'idle' | 'starting' | 'running' | 'stopped' | 'crashed'
+/** Status of every running or recently finished build, keyed by profile id. */
+export type GameStatusMap = Record<string, GameStatus>
+
+/** Live resource usage of one game process. */
+export interface GameMetrics {
+  pid: number
+  cpuPercent: number
+  memoryMb: number
+  startedAt: number
+}
+
+export type GameMetricsMap = Record<string, GameMetrics>
 
 export interface ToastPayload {
   id: string
@@ -606,7 +618,11 @@ export interface LauncherAPI {
   /** Launches a build straight into its most recently played world (Quick Play). */
   launchIntoWorld(id: string, world: string): Promise<void>
   stopGame(): Promise<void>
+  /** Stops one build; leaving the id out stops every running game. */
+  stopProfile(profileId: string): Promise<void>
   getGameStatus(): Promise<GameStatus>
+  getGameStatuses(): Promise<GameStatusMap>
+  getGameMetrics(): Promise<GameMetricsMap>
   listMods(profileId: string): Promise<ModInfo[]>
   installLocalMod(profileId: string): Promise<void>
   installModFile(profileId: string, path: string): Promise<void>
@@ -651,6 +667,8 @@ export interface LauncherAPI {
   onProgressDone(cb: () => void): () => void
   onLog(cb: (payload: LogPayload) => void): () => void
   onGameStatus(cb: (status: GameStatus) => void): () => void
+  onGameStatuses(cb: (statuses: GameStatusMap) => void): () => void
+  onGameMetrics(cb: (metrics: GameMetricsMap) => void): () => void
   onToast(cb: (payload: ToastPayload) => void): () => void
 
   listSkins(): Promise<SkinInfo[]>

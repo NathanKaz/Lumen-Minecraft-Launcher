@@ -19,11 +19,11 @@ function supportsQuickPlay(versionId: string): boolean {
 }
 
 function LastPlayedCard({ profile }: { profile: Profile }): JSX.Element {
-  const { gameStatus, openProfile, refresh } = useLauncher()
-  const { current, installed, isPlaying, installing, install, play } = useProfileLaunch(profile)
+  const { openProfile, refresh } = useLauncher()
+  const { current, installed, status, isPlaying, installing, install, play } = useProfileLaunch(profile)
   const [world, setWorld] = useState<string | null>(profile.lastWorld ?? null)
   const [continuing, setContinuing] = useState(false)
-  const starting = installing || gameStatus === 'starting'
+  const starting = installing || status === 'starting'
   const canContinue = Boolean(world) && supportsQuickPlay(current.versionId)
 
   useEffect(() => {

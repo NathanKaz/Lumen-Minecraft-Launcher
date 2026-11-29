@@ -1,39 +1,151 @@
 import path from 'node:path'
+import os from 'node:os'
+import { execFile, spawn, type ChildProcess } from 'node:child_process'
+import { promisify } from 'node:util'
 import { msg } from './i18n'
-import { spawn, type ChildProcess } from 'node:child_process'
 import fs from 'fs-extra'
 import { dirs, instanceDir, versionDir } from './paths'
 import { getState, updateProfile } from './store'
 import { ensureFreshMicrosoftToken } from './msa'
-import { emitGameStatus, emitLog, emitProgress } from './events'
+import { emitGameMetrics, emitGameStatus, emitGameStatuses, emitLog, emitProgress, emitToast } from './events'
 import { findJava, inspectJava, requiredJavaMajor } from './java'
 import { ensureJava } from './javaInstall'
 import { argValues, classpathLibraries, extractNatives, resolveVersion, type VersionJson } from './install'
 import { applySkinResourcePack } from './skins'
 import { APP_VERSION } from '@shared/version'
 import { mergeEnvVars } from '@shared/envVars'
-import type { GameStatus, JavaInfo } from '@shared/types'
+import type { GameMetrics, GameMetricsMap, GameStatus, GameStatusMap, JavaInfo } from '@shared/types'
 
-let child: ChildProcess | null = null
-let currentStatus: GameStatus = 'idle'
-let startedAt = 0
+const execFileAsync = promisify(execFile)
 
-export function getStatus(): GameStatus {
-  return currentStatus
+interface GameSession {
+  profileId: string
+  child: ChildProcess
+  status: GameStatus
+  startedAt: number
+  memory: number
+  /** Previous cumulative CPU seconds, used on Windows where `ps` is unavailable. */
+  cpuSeconds?: number
+  cpuAt?: number
 }
 
-export function stopGame(): void {
-  if (child && !child.killed) {
-    emitLog('info', msg("Остановка игры..."))
-    child.kill('SIGTERM')
-    const handle = setTimeout(() => child?.kill('SIGKILL'), 4000)
-    handle.unref()
+const sessions = new Map<string, GameSession>()
+const launching = new Set<string>()
+let lastStatus: GameStatus = 'idle'
+let launchChain: Promise<unknown> = Promise.resolve()
+let metricsTimer: NodeJS.Timeout | null = null
+let metricsBusy = false
+
+export function getStatus(): GameStatus {
+  const values = [...sessions.values()].map((session) => session.status)
+  if (values.includes('starting')) return 'starting'
+  if (values.includes('running')) return 'running'
+  return lastStatus === 'starting' || lastStatus === 'running' ? 'stopped' : lastStatus
+}
+
+export function getGameStatuses(): GameStatusMap {
+  const result: GameStatusMap = {}
+  for (const [profileId, session] of sessions) result[profileId] = session.status
+  return result
+}
+
+export function getGameMetrics(): GameMetricsMap {
+  const result: GameMetricsMap = {}
+  for (const [profileId, session] of sessions) {
+    if (!session.child.pid) continue
+    result[profileId] = {
+      pid: session.child.pid,
+      cpuPercent: 0,
+      memoryMb: 0,
+      startedAt: session.startedAt
+    }
+  }
+  return result
+}
+
+export function isProfileRunning(profileId: string): boolean {
+  const status = sessions.get(profileId)?.status
+  return status === 'running' || status === 'starting'
+}
+
+export function stopGame(profileId?: string): void {
+  const targets = [...sessions.values()].filter((session) => !profileId || session.profileId === profileId)
+  if (targets.length === 0) return
+  emitLog('info', msg(targets.length > 1 ? 'Остановка игр...' : 'Остановка игры...'))
+  for (const session of targets) {
+    if (session.child && !session.child.killed) {
+      session.child.kill('SIGTERM')
+      const handle = setTimeout(() => session.child?.kill('SIGKILL'), 4000)
+      handle.unref()
+    }
+    setStatus(session, 'stopped')
   }
 }
 
-function status(value: GameStatus): void {
-  currentStatus = value
-  emitGameStatus(value)
+function setStatus(session: GameSession, value: GameStatus): void {
+  session.status = value
+  lastStatus = value
+  emitGameStatuses(getGameStatuses())
+  emitGameStatus(getStatus())
+  syncMetricsTimer()
+}
+
+async function readMetrics(session: GameSession): Promise<GameMetrics | null> {
+  const pid = session.child.pid
+  if (!pid || session.child.killed) return null
+  try {
+    if (process.platform === 'win32') {
+      const command = `(Get-Process -Id ${pid} | ForEach-Object { "{0} {1}" -f $_.CPU, [math]::Round($_.WorkingSet64/1MB,1) })`
+      const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-Command', command], { timeout: 2000 })
+      const [cpuRaw, memoryRaw] = stdout.trim().split(/\s+/)
+      const now = Date.now()
+      const elapsed = Math.max(1, (now - (session.cpuAt ?? session.startedAt)) / 1000)
+      const cpuTotal = Number(cpuRaw)
+      const cpuPercent = session.cpuSeconds === undefined
+        ? 0
+        : Math.max(0, Math.min(100, Math.round(((cpuTotal - session.cpuSeconds) / elapsed) * 100)))
+      session.cpuSeconds = cpuTotal
+      session.cpuAt = now
+      return { pid, cpuPercent, memoryMb: Number(memoryRaw) || 0, startedAt: session.startedAt }
+    }
+    const { stdout } = await execFileAsync('ps', ['-p', String(pid), '-o', '%cpu=,rss='], { timeout: 2000 })
+    const [cpuRaw, rssRaw] = stdout.trim().split(/\s+/)
+    return {
+      pid,
+      cpuPercent: Number(cpuRaw) || 0,
+      memoryMb: Math.round((Number(rssRaw) || 0) / 1024),
+      startedAt: session.startedAt
+    }
+  } catch {
+    return null
+  }
+}
+
+async function refreshMetrics(): Promise<void> {
+  if (metricsBusy) return
+  metricsBusy = true
+  try {
+    const active = [...sessions.values()].filter((session) => session.status === 'running' || session.status === 'starting')
+    const entries = await Promise.all(active.map(async (session) => [session.profileId, await readMetrics(session)] as const))
+    const result: GameMetricsMap = {}
+    for (const [profileId, metrics] of entries) if (metrics) result[profileId] = metrics
+    emitGameMetrics(result)
+  } finally {
+    metricsBusy = false
+  }
+}
+
+function syncMetricsTimer(): void {
+  const active = [...sessions.values()].some((session) => session.status === 'running' || session.status === 'starting')
+  if (active && !metricsTimer) {
+    metricsTimer = setInterval(() => { void refreshMetrics() }, 2000)
+    metricsTimer.unref()
+    void refreshMetrics()
+  } else if (!active && metricsTimer) {
+    clearInterval(metricsTimer)
+    metricsTimer = null
+    emitGameMetrics({})
+  }
 }
 
 /** Splits a user-provided JVM argument string, honoring single/double quotes. */
@@ -91,13 +203,25 @@ function supportsQuickPlay(versionId: string): boolean {
   return minor > 20 || (minor === 20 && patch >= 5)
 }
 
-export async function launchGame(profileId: string, options: LaunchOptions = {}): Promise<void> {
-  if (child && !child.killed) throw new Error(msg("Игра уже запущена"))
+/**
+ * Serializes the pre-launch phase: MSA token refresh and native extraction are
+ * shared resources, so two simultaneous starts must not race there.
+ */
+export function launchGame(profileId: string, options: LaunchOptions = {}): Promise<void> {
+  if (launching.has(profileId)) return Promise.reject(new Error(msg('Игра уже запускается')))
+  launching.add(profileId)
+  const run = launchChain.then(() => launchGameInner(profileId, options))
+  launchChain = run.catch(() => undefined)
+  return run.finally(() => launching.delete(profileId))
+}
+
+async function launchGameInner(profileId: string, options: LaunchOptions): Promise<void> {
+  if (sessions.has(profileId)) throw new Error(msg('Игра уже запущена'))
   // Refreshes silently when needed so the game always receives a valid token.
   await ensureFreshMicrosoftToken()
   const state = getState()
   const profile = state.profiles.find((entry) => entry.id === profileId)
-  if (!profile) throw new Error(msg("Сборка не найдена"))
+  if (!profile) throw new Error(msg('Сборка не найдена'))
 
   const quickPlay = supportsQuickPlay(profile.versionId)
     ? { world: options.world?.trim() || undefined, server: options.server?.trim() || undefined }
@@ -140,7 +264,6 @@ export async function launchGame(profileId: string, options: LaunchOptions = {})
     throw new Error(msg('Клиент Minecraft {version} не установлен. Нажмите «Установить» или «Проверить файлы».', { version: profile.versionId }))
   }
 
-  status('starting')
   emitProgress({
     phase: 'launch',
     message: msg("Запуск Minecraft"),
@@ -152,13 +275,13 @@ export async function launchGame(profileId: string, options: LaunchOptions = {})
     speed: 0
   })
 
-  const directory = instanceDir(profile.id)
+  const directory = instanceDir(profileId)
   await fs.ensureDir(directory)
   await fs.ensureDir(path.join(directory, 'mods'))
 
   // Regenerate the offline skin pack before every launch so changes made in the
   // skin library are immediately reflected in-game.
-  await applySkinResourcePack(profile.id)
+  await applySkinResourcePack(profileId)
 
   extractNatives({ ...version, id: version.id })
 
@@ -208,6 +331,13 @@ export async function launchGame(profileId: string, options: LaunchOptions = {})
       : ''
 
   const memory = profile.memory ?? state.settings.memory
+  const activeMemory = [...sessions.values()]
+    .filter((session) => session.status === 'running' || session.status === 'starting')
+    .reduce((sum, session) => sum + session.memory, 0)
+  if (activeMemory > 0 && activeMemory + memory > os.freemem() / 1024 / 1024) {
+    emitLog('warn', msg('Суммарная память запущенных игр превышает свободную память системы'))
+    emitToast('info', msg('Запущено несколько игр — возможна нехватка памяти'))
+  }
   const jvmArgs: string[] = [
     `-Xmx${memory}M`,
     `-Xms${Math.min(memory, 512)}M`,
@@ -243,13 +373,15 @@ export async function launchGame(profileId: string, options: LaunchOptions = {})
     emitLog('info', msg('Переменные окружения: {count}', { count: Object.keys(envOverrides).length }))
   }
 
-  child = spawn(javaPath, args, {
+  const child = spawn(javaPath, args, {
     cwd: directory,
     windowsHide: true,
     env: gameEnv
   })
-  startedAt = Date.now()
-  status('running')
+  const startedAt = Date.now()
+  const session: GameSession = { profileId, child, status: 'running', startedAt, memory, cpuAt: startedAt }
+  sessions.set(profileId, session)
+  setStatus(session, 'running')
   emitProgress({
     phase: 'launch',
     message: msg("Игра запущена"),
@@ -268,14 +400,16 @@ export async function launchGame(profileId: string, options: LaunchOptions = {})
   child.stderr?.on('data', consume)
   child.on('error', (error) => {
     emitLog('error', error.message)
-    status('crashed')
-    child = null
+    setStatus(session, 'crashed')
+    sessions.delete(profileId)
+    emitGameStatuses(getGameStatuses())
   })
   child.on('close', (code) => {
     const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60000))
-    updateProfile(profile.id, { lastPlayed: Date.now(), playtimeMinutes: profile.playtimeMinutes + minutes })
+    updateProfile(profileId, { lastPlayed: Date.now(), playtimeMinutes: profile.playtimeMinutes + minutes })
     emitLog('info', msg('Игра завершилась с кодом {code}', { code: code ?? 0 }))
-    status(code === 0 ? 'stopped' : 'crashed')
-    child = null
+    setStatus(session, code === 0 ? 'stopped' : 'crashed')
+    sessions.delete(profileId)
+    emitGameStatuses(getGameStatuses())
   })
 }

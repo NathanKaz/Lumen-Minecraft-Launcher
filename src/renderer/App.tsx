@@ -39,7 +39,7 @@ function MicrosoftMark(): JSX.Element {
 
 export default function App(): JSX.Element {
   const {
-    state, page, openedProfileId, gameStatus,
+    state, page, openedProfileId, gameStatus, gameStatuses,
     crashProfileId, globalSearchOpen, shortcutsOpen,
     init, refresh, setPage, backToInstances, pushToast, setBusy,
     setProfileSection, openProfile, setCrashProfileId, setGlobalSearchOpen, setShortcutsOpen
@@ -81,9 +81,11 @@ export default function App(): JSX.Element {
   const gameBusy = gameStatus === 'running' || gameStatus === 'starting'
 
   const launchLast = useCallback(async () => {
-    if (!state || gameBusy) return
+    if (!state) return
     const target = [...state.profiles].sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0))[0] ?? selectedProfile(state)
     if (!target) return
+    const targetStatus = gameStatuses[target.id]
+    if (targetStatus === 'running' || targetStatus === 'starting') return
     setBusy(true)
     try {
       if (!isProfileInstalled(target, state)) {
@@ -94,7 +96,7 @@ export default function App(): JSX.Element {
     } finally {
       setBusy(false)
     }
-  }, [state, gameBusy, refresh, setBusy])
+  }, [state, gameStatuses, refresh, setBusy])
 
   // Theme, accent and accessibility options are applied at the document root.
   useEffect(() => {

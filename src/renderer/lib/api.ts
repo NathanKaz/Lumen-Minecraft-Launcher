@@ -10,7 +10,9 @@ import type {
   CompatibilityReport,
   CrashAnalysis,
   CrashReportInfo,
+  GameMetricsMap,
   GameStatus,
+  GameStatusMap,
   ImportCandidate,
   JavaInfo,
   LauncherAPI,
@@ -247,11 +249,13 @@ type MockBus = {
   progressDone: Handler<void>[]
   log: Handler<LogPayload>[]
   gameStatus: Handler<GameStatus>[]
+  gameStatuses: Handler<GameStatusMap>[]
+  gameMetrics: Handler<GameMetricsMap>[]
   toast: Handler<ToastPayload>[]
   tasks: Handler<TaskInfo[]>[]
 }
 
-const bus: MockBus = { progress: [], progressDone: [], log: [], gameStatus: [], toast: [], tasks: [] }
+const bus: MockBus = { progress: [], progressDone: [], log: [], gameStatus: [], gameStatuses: [], gameMetrics: [], toast: [], tasks: [] }
 function emit<K extends keyof MockBus>(key: K, payload: Parameters<MockBus[K][number]>[0]): void {
   for (const handler of bus[key]) handler(payload as never)
 }
@@ -316,6 +320,24 @@ function mockProgress(label: string, phase: ProgressPayload['phase']): Promise<v
 function createMock(): LauncherAPI {
   let state = mockState()
   let status: GameStatus = 'idle'
+  let statuses: GameStatusMap = {}
+  let metrics: GameMetricsMap = {}
+  const emitGame = (): void => {
+    const values = Object.values(statuses)
+    status = values.includes('starting') ? 'starting'
+      : values.includes('running') ? 'running'
+      : status === 'crashed' || status === 'stopped' ? status : 'idle'
+    emit('gameStatus', status)
+    emit('gameStatuses', { ...statuses })
+    emit('gameMetrics', { ...metrics })
+  }
+  setInterval(() => {
+    if (!Object.keys(metrics).length) return
+    for (const [id, value] of Object.entries(metrics)) {
+      metrics[id] = { ...value, cpuPercent: 2 + Math.round(Math.random() * 12) }
+    }
+    emit('gameMetrics', { ...metrics })
+  }, 2000)
   let logs: LogPayload[] = []
   let screenshots = [...mockScreenshots]
   const skinsByAccount: Record<string, SkinInfo[]> = {
@@ -535,12 +557,16 @@ function createMock(): LauncherAPI {
       })
       emit('toast', { id: nextToastId(), type: 'success', message: t('Версия установлена (демо-режим)') })
     },
-    launch: async () => {
-      status = 'starting'
-      emit('gameStatus', status)
+    launch: async (profileId) => {
+      statuses = { ...statuses, [profileId]: 'starting' }
+      emitGame()
       await wait(800)
-      status = 'running'
-      emit('gameStatus', status)
+      statuses = { ...statuses, [profileId]: 'running' }
+      metrics = {
+        ...metrics,
+        [profileId]: { pid: 4200 + Object.keys(metrics).length, cpuPercent: 4, memoryMb: 960, startedAt: Date.now() }
+      }
+      emitGame()
       emit('log', { level: 'game', message: t('[info] Демо-режим: игра не запускается по-настоящему'), time: Date.now() })
       emit('log', { level: 'game', message: t('[info] Переключитесь на Electron-приложение для реального запуска'), time: Date.now() })
     },
@@ -557,10 +583,24 @@ function createMock(): LauncherAPI {
       await api.launch(profileId)
     },
     stopGame: async () => {
+      statuses = {}
+      metrics = {}
       status = 'stopped'
-      emit('gameStatus', status)
+      emitGame()
+    },
+    stopProfile: async (profileId) => {
+      const next = { ...statuses }
+      delete next[profileId]
+      statuses = next
+      const nextMetrics = { ...metrics }
+      delete nextMetrics[profileId]
+      metrics = nextMetrics
+      status = 'stopped'
+      emitGame()
     },
     getGameStatus: async () => status,
+    getGameStatuses: async () => ({ ...statuses }),
+    getGameMetrics: async () => ({ ...metrics }),
     listMods: async (profileId) => [...modsFor(profileId)],
     installLocalMod: async (profileId) => {
       await mockProgress(t('Установка мода'), 'mod')
@@ -760,6 +800,14 @@ function createMock(): LauncherAPI {
       return () => {
         bus.gameStatus = bus.gameStatus.filter((handler) => handler !== cb)
       }
+    },
+    onGameStatuses: (cb) => {
+      bus.gameStatuses.push(cb)
+      return () => { bus.gameStatuses = bus.gameStatuses.filter((handler) => handler !== cb) }
+    },
+    onGameMetrics: (cb) => {
+      bus.gameMetrics.push(cb)
+      return () => { bus.gameMetrics = bus.gameMetrics.filter((handler) => handler !== cb) }
     },
     onToast: (cb) => {
       bus.toast.push(cb)

@@ -1421,7 +1421,25 @@ const en: Record<string, string> = {
   'Всего ОЗУ: {total} МБ · свободно: {free} МБ': 'Total RAM: {total} MB · free: {free} MB',
   'Слишком много памяти для этой системы': 'Too much memory for this system',
   'Сборкам выделено до {allocated} МБ из {total} МБ ОЗУ. Оставьте 2–4 ГБ системе: при нехватке памяти игра может тормозить или падать.':
-    'Instances are allocated up to {allocated} MB out of {total} MB of RAM. Leave 2–4 GB for the system: running out of memory can cause lag or crashes.'
+    'Instances are allocated up to {allocated} MB out of {total} MB of RAM. Leave 2–4 GB for the system: running out of memory can cause lag or crashes.',
+
+  // Parallel games and live monitoring
+  'Игра уже запускается': 'The game is already starting',
+  'Остановка игр...': 'Stopping games...',
+  'Суммарная память запущенных игр превышает свободную память системы':
+    'The combined memory of running games exceeds the free system memory',
+  'Запущено несколько игр — возможна нехватка памяти': 'Several games are running — memory may run low',
+  'Остановить все игры ({count})': 'Stop all games ({count})',
+  'Остановить все игры': 'Stop all games',
+  'Остановить эту игру': 'Stop this game',
+  'Бэкап по расписанию пропущен: сборка {name} запущена': 'Scheduled backup skipped: instance {name} is running',
+  'Сначала остановите эту сборку, чтобы удалить её файлы': 'Stop this instance before deleting its files',
+  'Запущенные игры': 'Running games',
+  'Играют сейчас': 'Playing now',
+  'Нет запущенных игр': 'No games running',
+  '{cpu}% · {memory} МБ': '{cpu}% · {memory} MB',
+  '{cpu}% · {memory} МБ · {minutes} мин': '{cpu}% · {memory} MB · {minutes} min',
+  'PID {pid}': 'PID {pid}'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

@@ -2,7 +2,7 @@ import { app, BrowserWindow, Menu, Tray } from 'electron'
 import { appIcon } from './icon'
 import { msg } from './i18n'
 import { getState } from './store'
-import { getStatus, launchGame, stopGame } from './launch'
+import { getGameStatuses, getStatus, launchGame, stopGame } from './launch'
 import { emitLog } from './events'
 
 let tray: Tray | null = null
@@ -34,6 +34,7 @@ export function showLauncherWindow(): void {
 function rebuildMenu(): void {
   if (!tray) return
   const playing = getStatus() === 'running' || getStatus() === 'starting'
+  const runningCount = Object.values(getGameStatuses()).filter((status) => status === 'running' || status === 'starting').length
   const profileId = selectedProfileId()
   try {
     tray.setContextMenu(Menu.buildFromTemplate([
@@ -41,7 +42,9 @@ function rebuildMenu(): void {
       { type: 'separator' },
       { label: msg('Показать лаунчер'), click: showLauncherWindow },
       {
-        label: playing ? msg('Остановить игру') : msg('Запустить игру'),
+        label: playing
+          ? msg(runningCount > 1 ? 'Остановить все игры ({count})' : 'Остановить игру', { count: runningCount })
+          : msg('Запустить игру'),
         enabled: Boolean(profileId),
         click: () => {
           if (!profileId) return

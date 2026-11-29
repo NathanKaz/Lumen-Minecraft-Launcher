@@ -80,9 +80,9 @@ function ProfileNavigation({
   profile: Profile
   onAccount: () => void
 }): JSX.Element {
-  const { backToInstances, profileSection, setProfileSection, gameStatus } = useLauncher()
-  const { installed, isPlaying, installing, play } = useProfileLaunch(profile)
-  const launchDisabled = installing || gameStatus === 'crashed' || gameStatus === 'starting'
+  const { backToInstances, profileSection, setProfileSection } = useLauncher()
+  const { installed, status, isPlaying, installing, play } = useProfileLaunch(profile)
+  const launchDisabled = installing || status === 'crashed' || status === 'starting'
 
   return (
     <aside className="flex w-[236px] shrink-0 flex-col border-r border-white/[0.05] bg-ink-900/60 backdrop-blur-xl">
@@ -144,10 +144,10 @@ function ProfileNavigation({
           disabled={launchDisabled}
           className="mx-1 mt-4 flex w-[calc(100%-0.5rem)] items-center justify-center gap-2 rounded-xl border border-mint-400/25 bg-mint-400/[0.08] px-3 py-2.5 text-xs font-bold text-mint-300 transition hover:bg-mint-400/[0.14] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {installing || gameStatus === 'starting'
+          {installing || status === 'starting'
             ? <Loader2 size={15} className="animate-spin" />
             : isPlaying ? <Square size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-          {installing || gameStatus === 'starting'
+          {installing || status === 'starting'
             ? t('Загрузка...')
             : isPlaying ? t('Остановить') : installed ? t('Играть') : t('Установить и играть')}
         </button>

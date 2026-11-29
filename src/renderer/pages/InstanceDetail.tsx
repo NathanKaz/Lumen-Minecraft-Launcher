@@ -98,10 +98,10 @@ function ProfileNotes({ profile }: { profile: Profile }): JSX.Element {
 /** Full instance page: its own header, stats and section content driven by the instance sidebar. */
 export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
   const {
-    state, versions, busy, gameStatus, setBusy, refresh, pushToast, backToInstances, removeProfile,
+    state, versions, busy, setBusy, refresh, pushToast, backToInstances, removeProfile,
     profileSection, setProfileSection, globalSearchOpen, crashProfileId
   } = useLauncher()
-  const { current, installed, isPlaying, installing, install, play } = useProfileLaunch(profile)
+  const { current, installed, status, isPlaying, installing, install, play } = useProfileLaunch(profile)
   const [draft, setDraft] = useState<Profile | null>({ ...profile })
   const [editingName, setEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState(profile.name)
@@ -254,11 +254,11 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
               <div className="flex shrink-0 flex-col gap-3">
                 <button
                   onClick={() => void play()}
-                  disabled={busy || gameStatus === 'crashed'}
+                  disabled={busy || status === 'crashed'}
                   className="group relative inline-flex h-14 items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-mint-400 to-mint-300 px-7 text-base font-extrabold text-ink-950 shadow-glow transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {busy || installing || gameStatus === 'starting' ? <Spinner size={20} /> : isPlaying ? <Square size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
-                  {busy || installing ? t("Загрузка...") : gameStatus === 'starting' ? t("Запуск...") : isPlaying ? t("Остановить") : installed ? t("Играть") : t("Установить и играть")}
+                  {busy || installing || status === 'starting' ? <Spinner size={20} /> : isPlaying ? <Square size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+                  {busy || installing ? t("Загрузка...") : status === 'starting' ? t("Запуск...") : isPlaying ? t("Остановить") : installed ? t("Играть") : t("Установить и играть")}
                 </button>
                 {!installed && (
                   <Button onClick={() => void install()} disabled={busy || installing}>

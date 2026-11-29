@@ -3,7 +3,9 @@ import { t } from './lib/i18n'
 import { api } from './lib/api'
 import type {
   AppState,
+  GameMetricsMap,
   GameStatus,
+  GameStatusMap,
   LogPayload,
   ProgressPayload,
   TaskInfo,
@@ -68,6 +70,8 @@ interface LauncherStore {
   tasks: TaskInfo[]
   logs: LogPayload[]
   gameStatus: GameStatus
+  gameStatuses: GameStatusMap
+  gameMetrics: GameMetricsMap
   toasts: ToastPayload[]
   notifications: NotificationRecord[]
   crashProfileId: string | null
@@ -84,6 +88,7 @@ interface LauncherStore {
   removeProfile: (id: string) => Promise<boolean>
   setBusy: (busy: boolean) => void
   setGameStatus: (status: GameStatus) => void
+  setGameStatuses: (statuses: GameStatusMap) => void
   /** Hides the popup only (used by the auto-dismiss timer). */
   dismissToast: (id: string) => void
   /** Hides the popup and removes its saved notification (used by the X button). */
@@ -111,6 +116,8 @@ export const useLauncher = create<LauncherStore>((set, get) => ({
   tasks: [],
   logs: [],
   gameStatus: 'idle',
+  gameStatuses: {},
+  gameMetrics: {},
   toasts: [],
   notifications: [],
   crashProfileId: null,
@@ -138,6 +145,8 @@ export const useLauncher = create<LauncherStore>((set, get) => ({
       })
       api.onLog((log) => set({ logs: [...get().logs, log].slice(-400) }))
       api.onGameStatus((status) => get().setGameStatus(status))
+      api.onGameStatuses((statuses) => get().setGameStatuses(statuses))
+      api.onGameMetrics((metrics) => set({ gameMetrics: metrics }))
       api.onToast((toast) => {
         set({ toasts: [...get().toasts, toast] })
         get().recordNotification(toast.type, toast.message, toast.id)
@@ -145,15 +154,18 @@ export const useLauncher = create<LauncherStore>((set, get) => ({
       api.onTasks((tasks) => set({ tasks }))
     }
 
-    const [state, versions, gameStatus, logs, tasks] = await Promise.all([
+    const [state, versions, gameStatus, gameStatuses, gameMetrics, logs, tasks] = await Promise.all([
       api.getState(),
       api.getVersions().catch(() => null),
       api.getGameStatus().catch(() => 'idle' as GameStatus),
+      api.getGameStatuses().catch(() => ({} as GameStatusMap)),
+      api.getGameMetrics().catch(() => ({} as GameMetricsMap)),
       api.getLogs().catch(() => []),
       api.listTasks().catch(() => [] as TaskInfo[])
     ])
-    set({ state, versions, logs, tasks, notifications: loadNotifications() })
+    set({ state, versions, logs, tasks, gameStatuses, gameMetrics, notifications: loadNotifications() })
     get().setGameStatus(gameStatus)
+    get().setGameStatuses(gameStatuses)
   },
 
   refresh: async () => {
@@ -184,14 +196,13 @@ export const useLauncher = create<LauncherStore>((set, get) => ({
   },
   setBusy: (busy) => set({ busy }),
   setGameStatus: (status) => {
-    const previous = get().gameStatus
-    set({ gameStatus: status })
-    if (status === 'crashed' && previous !== 'crashed') {
-      const profileId = get().state?.selectedProfileId
-      if (profileId) set({ crashProfileId: profileId })
-    } else if (status !== 'crashed' && get().crashProfileId) {
-      set({ crashProfileId: null })
-    }
+    // A fresh launch clears the previous crash report, but a finished session
+    // disappearing from the status map must not hide the crash assistant.
+    set({ gameStatus: status, crashProfileId: status === 'starting' || status === 'running' ? null : get().crashProfileId })
+  },
+  setGameStatuses: (statuses) => {
+    const crashed = Object.entries(statuses).find(([, status]) => status === 'crashed')?.[0]
+    set({ gameStatuses: statuses, crashProfileId: crashed ?? get().crashProfileId })
   },
   dismissToast: (id) => set({ toasts: get().toasts.filter((toast) => toast.id !== id) }),
   closeToast: (id) => {

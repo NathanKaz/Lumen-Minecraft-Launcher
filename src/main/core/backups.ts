@@ -6,7 +6,7 @@ import { msg } from './i18n'
 import { backupDir, instanceDir } from './paths'
 import { getState } from './store'
 import { emitLog, emitToast, uid } from './events'
-import { getStatus } from './launch'
+import { isProfileRunning } from './launch'
 import type { BackupInfo, ScheduledBackupSettings } from '@shared/types'
 
 const SCHEDULED_DEFAULTS: ScheduledBackupSettings = { enabled: false, intervalHours: 6, keepCount: 10 }
@@ -164,12 +164,11 @@ async function runScheduledTick(): Promise<void> {
   try {
     const schedule = getScheduledBackupSettings()
     if (!schedule.enabled) return
-    const status = getStatus()
-    if (status === 'starting' || status === 'running') {
-      emitLog('info', msg('Бэкап по расписанию пропущен: игра запущена'))
-      return
-    }
     for (const profile of getState().profiles) {
+      if (isProfileRunning(profile.id)) {
+        emitLog('info', msg('Бэкап по расписанию пропущен: сборка {name} запущена', { name: profile.name }))
+        continue
+      }
       const saves = path.join(instanceDir(profile.id), 'saves')
       if (!(await fs.pathExists(saves))) continue
       try {

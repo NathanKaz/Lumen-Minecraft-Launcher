@@ -429,8 +429,18 @@ export async function logoutMicrosoft(id: string): Promise<AppState> {
   return next
 }
 
+let tokenRefresh: Promise<void> | null = null
+
 /** Called before launch so an expired Minecraft token never reaches the game. */
-export async function ensureFreshMicrosoftToken(): Promise<void> {
+export function ensureFreshMicrosoftToken(): Promise<void> {
+  // Parallel starts must share one refresh; two MSA calls would invalidate each other.
+  if (!tokenRefresh) {
+    tokenRefresh = doEnsureFreshMicrosoftToken().finally(() => { tokenRefresh = null })
+  }
+  return tokenRefresh
+}
+
+async function doEnsureFreshMicrosoftToken(): Promise<void> {
   const account = getState().account
   if (account.type !== 'microsoft') return
   if ((account.expiresAt ?? 0) > Date.now() + 5 * 60 * 1000) return
