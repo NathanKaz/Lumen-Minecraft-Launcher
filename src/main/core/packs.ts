@@ -56,7 +56,8 @@ export async function listPacks(profileId: string, kind: PackKind): Promise<Pack
       size: stat.size,
       projectId,
       versionId: typeof sidecar?.versionId === 'string' ? sidecar.versionId : undefined,
-      source
+      source,
+      system: fileName === GENERATED_SKIN_PACK
     })
   }
   return kind === 'resource'
@@ -101,11 +102,39 @@ export async function reorderPacks(profileId: string, kind: PackKind, fileNames:
   await setPackOrder(profileId, ordered)
 }
 
-export async function deletePack(profileId: string, kind: PackKind, fileName: string): Promise<void> {
-  if (fileName === GENERATED_SKIN_PACK) return
+async function removePackFile(profileId: string, kind: PackKind, fileName: string): Promise<void> {
   const file = path.join(packsDir(profileId, kind), path.basename(fileName))
   if (await fs.pathExists(file)) await fs.remove(file)
   await fs.remove(`${file}.lumen.json`).catch(() => undefined)
   await setPackEnabled(profileId, kind, fileName, false)
+}
+
+export async function deletePack(profileId: string, kind: PackKind, fileName: string): Promise<void> {
+  if (fileName === GENERATED_SKIN_PACK) return
+  await removePackFile(profileId, kind, fileName)
   emitToast('success', msg(kind === 'resource' ? 'Набор ресурсов удалён' : 'Набор шейдеров удалён'))
+}
+
+export async function setPacksEnabled(
+  profileId: string,
+  kind: PackKind,
+  fileNames: string[],
+  enabled: boolean
+): Promise<void> {
+  for (const fileName of fileNames) {
+    const name = path.basename(fileName)
+    if (name === GENERATED_SKIN_PACK) continue
+    await setPackEnabled(profileId, kind, name, enabled)
+  }
+}
+
+export async function deletePacks(profileId: string, kind: PackKind, fileNames: string[]): Promise<void> {
+  let removed = 0
+  for (const fileName of fileNames) {
+    const name = path.basename(fileName)
+    if (name === GENERATED_SKIN_PACK) continue
+    await removePackFile(profileId, kind, name)
+    removed += 1
+  }
+  if (removed) emitToast('success', msg(kind === 'resource' ? 'Наборы ресурсов удалены' : 'Наборы шейдеров удалены'))
 }

@@ -512,6 +512,8 @@ export interface PackInfo {
   projectId?: string
   versionId?: string
   source?: 'modrinth' | 'curseforge'
+  /** Generated offline-skin pack: cannot be toggled or deleted. */
+  system?: boolean
 }
 
 export interface PackUpdateInfo {
@@ -775,6 +777,10 @@ export interface LauncherAPI {
   installPack(profileId: string, kind: PackKind): Promise<void>
   togglePack(profileId: string, kind: PackKind, fileName: string, enabled: boolean): Promise<void>
   deletePack(profileId: string, kind: PackKind, fileName: string): Promise<void>
+  /** Enables or disables several installed packs at once. */
+  setPacksEnabled(profileId: string, kind: PackKind, fileNames: string[], enabled: boolean): Promise<void>
+  /** Deletes several installed packs at once. */
+  deletePacks(profileId: string, kind: PackKind, fileNames: string[]): Promise<void>
   /** Saves the priority order of resource packs (last entry wins in Minecraft). */
   reorderPacks(profileId: string, kind: PackKind, fileNames: string[]): Promise<void>
   checkPackUpdates(profileId: string, kind: PackKind): Promise<PackUpdateInfo[]>

@@ -70,7 +70,7 @@ import { repairProfile, verifyProfile } from './core/verify'
 import { backupAllProfiles, createBackup, deleteBackup, listBackups, restoreBackup } from './core/backups'
 import { cloneProfile, exportProfiles, importProfiles } from './core/profileTransfer'
 import { clearProfileIcon, getProfileIcon, importProfileIcon } from './core/profileIcons'
-import { deletePack, installPack, listPacks, reorderPacks, togglePack } from './core/packs'
+import { deletePack, deletePacks, installPack, listPacks, reorderPacks, setPacksEnabled, togglePack } from './core/packs'
 import { checkPackUpdates, updateAllPacks, updatePack } from './core/packUpdates'
 import { checkModUpdates, updateAllMods, updateMod } from './core/modUpdates'
 import { installCatalogProject } from './core/catalog'
@@ -335,6 +335,12 @@ export function registerIpc(): void {
   )
   handle(IPC.deletePack, (profileId: string, kind: 'resource' | 'shader', fileName: string) =>
     deletePack(profileId, kind, fileName)
+  )
+  handle(IPC.setPacksEnabled, (profileId: string, kind: 'resource' | 'shader', fileNames: string[], enabled: boolean) =>
+    setPacksEnabled(profileId, kind, fileNames, enabled)
+  )
+  handle(IPC.deletePacks, (profileId: string, kind: 'resource' | 'shader', fileNames: string[]) =>
+    deletePacks(profileId, kind, fileNames)
   )
   handle(IPC.reorderPacks, (profileId: string, kind: 'resource' | 'shader', fileNames: string[]) =>
     reorderPacks(profileId, kind, fileNames)

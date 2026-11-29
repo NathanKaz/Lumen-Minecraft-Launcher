@@ -1514,7 +1514,19 @@ const en: Record<string, string> = {
   'Иконка загружена': 'Icon uploaded',
   'Файл иконки удалён': 'Icon file removed',
   'Сначала сохраните сборку, чтобы добавить иконку из файла': 'Save the instance first to add an icon from a file',
-  'До 24 символов. HTML не поддерживается.': 'Up to 24 characters. HTML is not supported.'
+  'До 24 символов. HTML не поддерживается.': 'Up to 24 characters. HTML is not supported.',
+
+  // Installed pack manager
+  'Поиск по пакам': 'Search packs',
+  'Включённые': 'Enabled',
+  'Отключённые': 'Disabled',
+  'Выбрано паков: {count}': 'Packs selected: {count}',
+  'Удалить выбранные паки?': 'Delete the selected packs?',
+  'Системный': 'System',
+  'Создаётся автоматически': 'Created automatically',
+  'Паки не найдены.': 'No packs found.',
+  'Наборы ресурсов удалены': 'Resource packs deleted',
+  'Наборы шейдеров удалены': 'Shader packs deleted'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

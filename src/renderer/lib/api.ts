@@ -399,6 +399,7 @@ function createMock(): LauncherAPI {
   const packsByProfile: Record<string, PackInfo[]> = {
     default: [
       { fileName: 'faithful-32x.zip', name: 'Faithful 32x', kind: 'resource', enabled: true, order: 0, size: 8_400_000, projectId: 'faithful', versionId: 'v1', source: 'modrinth' },
+      { fileName: 'lumen-skin.zip', name: 'Lumen Skin', kind: 'resource', enabled: true, order: 1, size: 2_048, system: true },
       { fileName: 'beautiful-shaders.zip', name: 'Beautiful Shaders', kind: 'shader', enabled: false, order: 0, size: 2_100_000, projectId: 'shader-bs' }
     ]
   }
@@ -1200,6 +1201,16 @@ function createMock(): LauncherAPI {
     deletePack: async (profileId, kind, fileName) => {
       packsByProfile[profileId] = (packsByProfile[profileId] ?? []).filter(
         (pack) => !(pack.fileName === fileName && pack.kind === kind)
+      )
+    },
+    setPacksEnabled: async (profileId, kind, fileNames, enabled) => {
+      packsByProfile[profileId] = (packsByProfile[profileId] ?? []).map((pack) =>
+        pack.kind === kind && fileNames.includes(pack.fileName) && !pack.system ? { ...pack, enabled } : pack
+      )
+    },
+    deletePacks: async (profileId, kind, fileNames) => {
+      packsByProfile[profileId] = (packsByProfile[profileId] ?? []).filter(
+        (pack) => !(pack.kind === kind && fileNames.includes(pack.fileName) && !pack.system)
       )
     },
     reorderPacks: async (profileId, kind, fileNames) => {

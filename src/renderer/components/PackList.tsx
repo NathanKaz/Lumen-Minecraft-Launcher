@@ -1,12 +1,14 @@
-import { useState, type DragEvent } from 'react'
-import { ArrowDownUp, Check, GripVertical, Layers, RefreshCw, Trash2 } from 'lucide-react'
+import { useEffect, useState, type DragEvent } from 'react'
+import { ArrowDownUp, Check, GripVertical, Layers, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
 import { formatSize, t } from '../lib/i18n'
 import { useLauncher } from '../store'
-import { Badge, Button, Spinner, Toggle } from './ui'
+import { Badge, Button, Select, Spinner, Toggle } from './ui'
 import type { PackInfo, PackKind, PackUpdateInfo } from '@shared/types'
 
-/** Installed packs with priority drag-and-drop and catalog update checks. */
+type StatusFilter = 'all' | 'enabled' | 'disabled'
+
+/** Installed packs with search, bulk actions, update checks and priority drag-and-drop. */
 export function PackList({
   profileId,
   kind,
@@ -35,8 +37,27 @@ export function PackList({
   const [checking, setChecking] = useState(false)
   const [updating, setUpdating] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState<StatusFilter>('all')
+  const [picked, setPicked] = useState<string[]>([])
+  const [bulkBusy, setBulkBusy] = useState(false)
+
+  useEffect(() => {
+    setQuery('')
+    setStatus('all')
+    setPicked([])
+    setUpdates([])
+  }, [profileId, kind])
 
   const reorderable = kind === 'resource'
+  const filtering = Boolean(query.trim()) || status !== 'all'
+  const visible = packs.filter((pack) => {
+    const needle = query.trim().toLowerCase()
+    const matchesQuery = !needle || `${pack.name} ${pack.fileName} ${pack.source ?? ''}`.toLowerCase().includes(needle)
+    const matchesStatus = status === 'all' || (status === 'enabled' ? pack.enabled : !pack.enabled)
+    return matchesQuery && matchesStatus
+  })
+  const selectableNames = visible.filter((pack) => !pack.system).map((pack) => pack.fileName)
 
   const checkUpdates = async () => {
     setChecking(true)
@@ -73,6 +94,31 @@ export function PackList({
     }
   }
 
+  const setEnabledSelected = async (enabled: boolean) => {
+    if (!picked.length) return
+    setBulkBusy(true)
+    try {
+      await api.setPacksEnabled(profileId, kind, picked, enabled)
+      await onReload()
+      setPicked([])
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  const deleteSelected = async () => {
+    if (!picked.length || !window.confirm(t('Удалить выбранные паки?'))) return
+    setBulkBusy(true)
+    try {
+      await api.deletePacks(profileId, kind, picked)
+      await onReload()
+      setPicked([])
+      setUpdates((current) => current.filter((update) => !picked.includes(update.fileName)))
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
   const drop = (event: DragEvent, target: string) => {
     event.preventDefault()
     setDropTarget(null)
@@ -101,22 +147,80 @@ export function PackList({
             </Button>
           )}
         </div>
-        {reorderable && packs.length > 1 && (
+        {reorderable && packs.length > 1 && !filtering && (
           <span className="inline-flex items-center gap-1.5 text-[10px] text-slate-500">
             <ArrowDownUp size={12} /> {t('Перетащите паки: последний имеет наивысший приоритет')}
           </span>
         )}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[180px] flex-1">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" />
+          <input
+            className="input pl-9"
+            placeholder={t('Поиск по пакам')}
+            value={query}
+            onChange={(event) => { setQuery(event.target.value); setPicked([]) }}
+          />
+        </div>
+        <Select
+          className="w-40"
+          value={status}
+          onChange={(value) => { setStatus(value as StatusFilter); setPicked([]) }}
+          options={[
+            { value: 'all', label: t('Все') },
+            { value: 'enabled', label: t('Включённые') },
+            { value: 'disabled', label: t('Отключённые') }
+          ]}
+        />
+      </div>
+
+      {packs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+          <label className="flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-slate-300">
+            <input
+              type="checkbox"
+              checked={selectableNames.length > 0 && picked.length === selectableNames.length}
+              onChange={() => setPicked(picked.length === selectableNames.length ? [] : selectableNames)}
+              className="accent-mint-400"
+            />
+            {t('Выбрать все')}
+          </label>
+          <span className="text-[10px] text-slate-500">{t('Выбрано паков: {count}', { count: picked.length })}</span>
+          {picked.length > 0 && (
+            <div className="ml-auto flex flex-wrap gap-2">
+              <Button onClick={() => void setEnabledSelected(true)} disabled={bulkBusy || busy}>
+                <Check size={13} /> {t('Включить выбранные')}
+              </Button>
+              <Button onClick={() => void setEnabledSelected(false)} disabled={bulkBusy || busy}>
+                {t('Отключить выбранные')}
+              </Button>
+              <Button variant="danger" onClick={() => void deleteSelected()} disabled={bulkBusy || busy}>
+                <Trash2 size={13} /> {t('Удалить выбранные')}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
       {updates.length > 0 && (
         <div className="space-y-1.5 rounded-xl border border-iris-400/20 bg-iris-500/[0.05] p-3">
-          <div className="mb-1 flex items-center justify-between gap-2">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-iris-300">{t('Доступны обновления')}</span>
-            {selected.length > 0 && (
-              <Button onClick={() => void updateSelected()} disabled={updating || busy}>
-                {updating ? <Spinner size={12} /> : <RefreshCw size={12} />} {t('Обновить выбранные')} ({selected.length})
-              </Button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="text-[10px] font-semibold text-iris-300 hover:text-iris-200" onClick={() => setSelected(updates.map((update) => update.fileName))}>
+                {t('Выбрать все')}
+              </button>
+              <button type="button" className="text-[10px] font-semibold text-slate-500 hover:text-slate-300" onClick={() => setSelected([])}>
+                {t('Снять выделение')}
+              </button>
+              {selected.length > 0 && (
+                <Button onClick={() => void updateSelected()} disabled={updating || busy}>
+                  {updating ? <Spinner size={12} /> : <RefreshCw size={12} />} {t('Обновить выбранные')} ({selected.length})
+                </Button>
+              )}
+            </div>
           </div>
           {updates.map((update) => (
             <label key={update.fileName} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] hover:bg-white/[0.04]">
@@ -140,14 +244,14 @@ export function PackList({
 
       {loading ? (
         <div className="flex items-center justify-center py-8"><Spinner size={20} /></div>
-      ) : packs.length ? (
+      ) : visible.length ? (
         <div className="space-y-2">
-          {packs.map((pack) => (
+          {visible.map((pack) => (
             <div
               key={pack.fileName}
-              draggable={reorderable}
+              draggable={reorderable && !filtering && !pack.system}
               onDragStart={(event) => { setDragging(pack.fileName); event.dataTransfer.effectAllowed = 'move' }}
-              onDragOver={(event) => { if (reorderable) { event.preventDefault(); setDropTarget(pack.fileName) } }}
+              onDragOver={(event) => { if (reorderable && !filtering) { event.preventDefault(); setDropTarget(pack.fileName) } }}
               onDragLeave={() => setDropTarget((current) => current === pack.fileName ? null : current)}
               onDrop={(event) => drop(event, pack.fileName)}
               onDragEnd={() => { setDragging(null); setDropTarget(null) }}
@@ -156,25 +260,43 @@ export function PackList({
               } ${dragging === pack.fileName ? 'opacity-50' : ''}`}
             >
               <div className="flex min-w-0 items-center gap-3">
-                {reorderable && <GripVertical size={15} className="shrink-0 cursor-grab text-slate-600" />}
+                {(reorderable || !pack.system) && (
+                  reorderable && !filtering && !pack.system
+                    ? <GripVertical size={15} className="shrink-0 cursor-grab text-slate-600" />
+                    : <input
+                        type="checkbox"
+                        checked={picked.includes(pack.fileName)}
+                        disabled={pack.system}
+                        onChange={() => setPicked((current) => current.includes(pack.fileName)
+                          ? current.filter((fileName) => fileName !== pack.fileName)
+                          : [...current, pack.fileName])}
+                        className="accent-mint-400"
+                      />
+                )}
                 <Layers size={17} className={pack.enabled ? 'text-mint-400' : 'text-slate-600'} />
                 <div className="min-w-0">
                   <div className="truncate text-xs font-semibold text-slate-100">{pack.name}</div>
                   <div className="mt-0.5 text-[10px] text-slate-500">{formatSize(pack.size)} · <span className="font-mono">{pack.fileName}</span></div>
                 </div>
                 {pack.enabled && <Badge tone="mint">{t('Включён')}</Badge>}
-                {pack.source && <Badge tone="iris">{pack.source === 'curseforge' ? 'CurseForge' : 'Modrinth'}</Badge>}
+                {pack.system ? <Badge>{t('Системный')}</Badge> : pack.source && <Badge tone="iris">{pack.source === 'curseforge' ? 'CurseForge' : 'Modrinth'}</Badge>}
               </div>
               <div className="flex items-center gap-3">
-                <Toggle checked={pack.enabled} onChange={() => void onToggle(pack, !pack.enabled)} />
-                <Button onClick={() => void onRemove(pack)} disabled={busy || updating}><Trash2 size={14} /></Button>
+                {pack.system ? (
+                  <span className="text-[10px] text-slate-600">{t('Создаётся автоматически')}</span>
+                ) : (
+                  <>
+                    <Toggle checked={pack.enabled} onChange={() => void onToggle(pack, !pack.enabled)} />
+                    <Button onClick={() => void onRemove(pack)} disabled={busy || updating}><Trash2 size={14} /></Button>
+                  </>
+                )}
               </div>
             </div>
           ))}
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-xs text-slate-500">
-          {t(kind === 'resource' ? 'Наборов ресурсов пока нет.' : 'Наборов шейдеров пока нет.')}
+          {packs.length ? t('Паки не найдены.') : t(kind === 'resource' ? 'Наборов ресурсов пока нет.' : 'Наборов шейдеров пока нет.')}
         </div>
       )}
 
