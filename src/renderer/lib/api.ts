@@ -20,6 +20,8 @@ import type {
   LogFileContent,
   LogFileInfo,
   LogPayload,
+  LoaderType,
+  MigrationPreview,
   ModInfo,
   ModIssue,
   ModUpdateInfo,
@@ -1019,6 +1021,46 @@ function createMock(): LauncherAPI {
           ? t('Найдено замечаний: {count}', { count: issues.length })
           : t('Проблем не найдено')
       }
+    },
+
+    previewMigration: async (profileId, loader: LoaderType, versionId): Promise<MigrationPreview> => {
+      await wait(280)
+      const profile = state.profiles.find((entry) => entry.id === profileId)
+      const mods = modsFor(profileId).map((mod) => {
+        const detected = mod.loaders ?? (mod.loader !== 'unknown' ? [mod.loader] : [])
+        return {
+          fileName: mod.fileName,
+          name: mod.name,
+          loaders: detected,
+          enabled: mod.enabled,
+          compatible: detected.length === 0 || detected.includes(loader) || (loader === 'fabric' && detected.includes('quilt'))
+        }
+      })
+      const incompatibleCount = mods.filter((mod) => mod.enabled && !mod.compatible).length
+      return {
+        profileId,
+        fromLoader: profile?.loader ?? 'vanilla',
+        toLoader: loader,
+        fromVersion: profile?.versionId ?? versionId,
+        toVersion: versionId,
+        mods,
+        incompatibleCount,
+        worldCount: 0,
+        summary: t('Несовместимых включённых модов: {count}. Миров: {worlds}.', { count: incompatibleCount, worlds: 0 })
+      }
+    },
+    applyMigration: async (profileId, loader, versionId) => {
+      await mockProgress(t('Смена загрузчика'), 'version')
+      await api.createBackup(profileId)
+      const preview = await api.previewMigration(profileId, loader, versionId)
+      const disabled = preview.mods.filter((mod) => mod.enabled && !mod.compatible).map((mod) => mod.fileName)
+      if (disabled.length) await api.setModsEnabled(profileId, disabled, false)
+      return commit({
+        ...state,
+        profiles: state.profiles.map((profile) => profile.id === profileId
+          ? { ...profile, loader, versionId, loaderVersionId: undefined }
+          : profile)
+      })
     },
 
     listBackups: async (profileId) => [...(backupsByProfile[profileId] ?? [])],

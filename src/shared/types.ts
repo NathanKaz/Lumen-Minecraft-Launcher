@@ -71,6 +71,26 @@ export interface Profile {
   }
 }
 
+export interface MigrationModInfo {
+  fileName: string
+  name: string
+  loaders: string[]
+  enabled: boolean
+  compatible: boolean
+}
+
+export interface MigrationPreview {
+  profileId: string
+  fromLoader: LoaderType
+  toLoader: LoaderType
+  fromVersion: string
+  toVersion: string
+  mods: MigrationModInfo[]
+  incompatibleCount: number
+  worldCount: number
+  summary: string
+}
+
 /** Reusable instance configuration; no worlds, mods or other instance files. */
 export interface InstanceTemplate {
   id: string
@@ -733,6 +753,8 @@ export interface LauncherAPI {
   verifyProfile(id: string, repair?: boolean): Promise<VerifyReport>
   /** Read-only check of mods, shaders, Java and memory for one instance. */
   checkCompatibility(profileId: string): Promise<CompatibilityReport>
+  previewMigration(profileId: string, loader: LoaderType, versionId: string): Promise<MigrationPreview>
+  applyMigration(profileId: string, loader: LoaderType, versionId: string): Promise<AppState>
 
   listBackups(profileId: string): Promise<BackupInfo[]>
   createBackup(profileId: string): Promise<BackupInfo>

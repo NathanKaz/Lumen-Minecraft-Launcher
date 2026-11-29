@@ -72,6 +72,8 @@ export const IPC = {
   verifyProfile: 'profile:verify',
   repairProfile: 'profile:repair',
   checkCompatibility: 'profile:checkCompatibility',
+  previewMigration: 'profile:previewMigration',
+  applyMigration: 'profile:applyMigration',
 
   // Backups
   listBackups: 'backups:list',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Archive, CheckCircle2, HardDriveDownload, Layers, RotateCcw, Search, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { Archive, CheckCircle2, HardDriveDownload, Layers, RotateCcw, Route, Search, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { api } from '../lib/api'
 import { formatSize, t } from '../lib/i18n'
 import { useLauncher } from '../store'
@@ -7,6 +7,7 @@ import { Button, Spinner } from './ui'
 import { CatalogPanel } from './CatalogPanel'
 import { PackList } from './PackList'
 import { CompatibilityPanel } from './CompatibilityPanel'
+import { MigrationPanel } from './MigrationPanel'
 import type { BackupInfo, PackInfo, PackKind, Profile, VerifyReport } from '@shared/types'
 
 function formatDate(value: number): string {
@@ -247,7 +248,7 @@ function Packs({ profile }: { profile: Profile }): JSX.Element {
 }
 
 export function InstanceTools({ profile }: { profile: Profile }): JSX.Element {
-  const [section, setSection] = useState<'verify' | 'compat' | 'backups' | 'packs'>('verify')
+  const [section, setSection] = useState<'verify' | 'compat' | 'migration' | 'backups' | 'packs'>('verify')
 
   return (
     <div className="space-y-5">
@@ -255,6 +256,7 @@ export function InstanceTools({ profile }: { profile: Profile }): JSX.Element {
         {([
           { id: 'verify', label: t('Проверить файлы'), icon: ShieldCheck },
           { id: 'compat', label: t('Совместимость'), icon: ShieldCheck },
+          { id: 'migration', label: t('Смена загрузчика'), icon: Route },
           { id: 'backups', label: t('Бэкапы миров'), icon: Archive },
           { id: 'packs', label: t('Ресурсы и шейдеры'), icon: Layers }
         ] as const).map((item) => (
@@ -269,6 +271,7 @@ export function InstanceTools({ profile }: { profile: Profile }): JSX.Element {
       </div>
       {section === 'verify' && <Verification profile={profile} />}
       {section === 'compat' && <CompatibilityPanel profileId={profile.id} />}
+      {section === 'migration' && <MigrationPanel profile={profile} />}
       {section === 'backups' && <Backups profile={profile} />}
       {section === 'packs' && <Packs profile={profile} />}
     </div>

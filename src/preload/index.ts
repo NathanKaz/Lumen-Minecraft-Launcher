@@ -90,6 +90,8 @@ const api: LauncherAPI = {
   offlineUuid: (name) => invoke(IPC.offlineUuid, name),
   verifyProfile: (id, repair) => invoke(IPC.verifyProfile, id, repair),
   checkCompatibility: (profileId) => invoke(IPC.checkCompatibility, profileId),
+  previewMigration: (profileId, loader, versionId) => invoke(IPC.previewMigration, profileId, loader, versionId),
+  applyMigration: (profileId, loader, versionId) => invoke(IPC.applyMigration, profileId, loader, versionId),
 
   listBackups: (profileId) => invoke(IPC.listBackups, profileId),
   createBackup: (profileId) => invoke(IPC.createBackup, profileId),

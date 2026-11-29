@@ -3,7 +3,7 @@ import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { msg } from './core/i18n'
 import fs from 'fs-extra'
 import { IPC } from '@shared/ipc'
-import type { AppState, LogPayload, Profile } from '@shared/types'
+import type { AppState, LoaderType, LogPayload, Profile } from '@shared/types'
 import { dirs, instanceDir, modsDir, savesDir, screenshotsDir } from './core/paths'
 import {
   addAccount,
@@ -65,6 +65,7 @@ import {
 } from './core/updates'
 import { offlineUuid } from '@shared/uuid'
 import { checkCompatibility } from './core/compatibility'
+import { applyMigration, previewMigration } from './core/migration'
 import { repairProfile, verifyProfile } from './core/verify'
 import { backupAllProfiles, createBackup, deleteBackup, listBackups, restoreBackup } from './core/backups'
 import { cloneProfile, exportProfiles, importProfiles } from './core/profileTransfer'
@@ -372,6 +373,16 @@ export function registerIpc(): void {
   handle(IPC.importModList, (profileId: string) => importModList(profileId))
   handle(IPC.analyzeMods, (profileId: string) => analyzeMods(profileId))
   handle(IPC.checkCompatibility, (profileId: string) => checkCompatibility(profileId))
+  handle(IPC.previewMigration, (profileId: string, loader: LoaderType, versionId: string) =>
+    previewMigration(profileId, loader, versionId)
+  )
+  handle(IPC.applyMigration, (profileId: string, loader: LoaderType, versionId: string) =>
+    runTaskAndWait({
+      label: msg('Смена загрузчика'),
+      phase: 'version',
+      run: () => applyMigration(profileId, loader, versionId)
+    })
+  )
 
   // Local worlds
   handle(IPC.listWorlds, (profileId: string) => listWorlds(profileId))

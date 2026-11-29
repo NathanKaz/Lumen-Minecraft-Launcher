@@ -1473,7 +1473,24 @@ const en: Record<string, string> = {
   'Сохранить шаблон из сборки': 'Save a template from an instance',
   'Название шаблона': 'Template name',
   'Сохранить шаблон': 'Save template',
-  'Шаблонов пока нет.': 'No templates yet.'
+  'Шаблонов пока нет.': 'No templates yet.',
+
+  // Loader migration assistant
+  'Миграция {from} → {to} для сборки {name}': 'Migrating {name} from {from} to {to}',
+  'Бэкап перед миграцией загрузчика': 'Backup before loader migration',
+  'Создана резервная копия миров: {name}': 'World backup created: {name}',
+  'Отключено несовместимых модов: {count}': 'Disabled incompatible mods: {count}',
+  'Сначала остановите эту сборку, чтобы сменить загрузчик': 'Stop this instance before changing its loader',
+  'Сборка переведена на {loader} {version}': 'Instance migrated to {loader} {version}',
+  'Смена загрузчика': 'Change loader',
+  'Перед сменой загрузчика создаётся копия миров, а несовместимые моды отключаются.':
+    'A world backup is created before switching, and incompatible mods are disabled.',
+  'Новый загрузчик': 'New loader',
+  'Проверить миграцию': 'Preview migration',
+  'Сменить загрузчик': 'Switch loader',
+  'Несовместимых включённых модов: {count}. Миров: {worlds}.':
+    'Incompatible enabled mods: {count}. Worlds: {worlds}.',
+  'неизвестно': 'unknown'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

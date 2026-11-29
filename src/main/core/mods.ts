@@ -49,7 +49,7 @@ function detectLoaders(zip: AdmZip): string[] {
 }
 
 /** Quilt mods are accepted in Fabric instances and vice versa for common mods. */
-function supportsLoader(modLoaders: string[], profileLoader: string): boolean {
+export function supportsLoader(modLoaders: string[], profileLoader: string): boolean {
   if (!modLoaders.length) return true
   if (modLoaders.includes(profileLoader)) return true
   if (profileLoader === 'fabric') return modLoaders.includes('quilt')
