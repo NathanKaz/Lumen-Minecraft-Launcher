@@ -63,6 +63,8 @@ export interface Profile {
   notes?: string
   /** Short text or emoji shown on cards and in search; never HTML or SVG. */
   icon?: string
+  /** Optional image icon stored as `icon.png` in the instance folder; overrides `icon`. */
+  iconFile?: string
   /** Most recently opened world folder, used by “Continue game”. */
   lastWorld?: string
   modpack?: {
@@ -673,6 +675,12 @@ export interface LauncherAPI {
   applyTemplate(templateId: string): Promise<AppState>
   /** Copies an instance folder without its `saves` directory. */
   cloneProfile(profileId: string): Promise<AppState>
+  /** Imports an image file, resizes it to 128×128 and stores it in the instance folder. */
+  importProfileIcon(profileId: string): Promise<AppState>
+  /** Removes the image icon and falls back to the text/emoji icon. */
+  clearProfileIcon(profileId: string): Promise<AppState>
+  /** Returns the image icon as a data URL for inline rendering. */
+  getProfileIcon(profileId: string): Promise<string | undefined>
   getVersions(): Promise<VersionManifest>
   installProfile(id: string): Promise<void>
   launch(id: string): Promise<void>

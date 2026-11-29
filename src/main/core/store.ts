@@ -5,7 +5,7 @@ import fs from 'fs-extra'
 import { clearDirNames, dirs, registerAccountDir, registerProfileDir, root, safeDirName } from './paths'
 import type { Account, AccountRecord, AppState, BuildGroup, InstanceTemplate, MicrosoftCredentials, Profile, Settings } from '@shared/types'
 import { defaultProfileName } from '@shared/naming'
-import { normalizeIcon } from '@shared/icons'
+import { normalizeIcon, normalizeIconFile } from '@shared/icons'
 import { offlineUuid } from '@shared/uuid'
 import { DEFAULT_HOTKEYS } from '@shared/hotkeys'
 
@@ -332,7 +332,11 @@ export function setState(patch: Partial<AppState>): AppState {
 }
 
 export function createProfile(profile: Profile): AppState {
-  const sanitized: Profile = { ...profile, icon: normalizeIcon(profile.icon) }
+  const sanitized: Profile = {
+    ...profile,
+    icon: normalizeIcon(profile.icon),
+    iconFile: normalizeIconFile(profile.iconFile)
+  }
   state = {
     ...state!,
     profiles: [...state!.profiles, sanitized],
@@ -399,7 +403,11 @@ export function updateProfile(id: string, patch: Partial<Profile>): AppState {
     profiles: state!.profiles.map((profile) => {
       if (profile.id !== id) return profile
       const merged: Profile = { ...profile, ...patch }
-      return { ...merged, icon: normalizeIcon(merged.icon) }
+      return {
+        ...merged,
+        icon: normalizeIcon(merged.icon),
+        iconFile: normalizeIconFile(merged.iconFile)
+      }
     })
   }
   saveState()

@@ -131,7 +131,7 @@ export function ProfileFields({
 
       <div>
         <label className="label">{t('Иконка сборки')}</label>
-        <IconPicker value={profile.icon} onChange={(icon) => onChange({ ...profile, icon })} />
+        <IconPicker profile={profile} onChange={onChange} />
       </div>
 
       <div>

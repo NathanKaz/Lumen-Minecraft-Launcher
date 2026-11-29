@@ -45,7 +45,7 @@ import type {
   WorldInfo,
   WorldProject
 } from '@shared/types'
-import { normalizeIcon } from '@shared/icons'
+import { normalizeIcon, normalizeIconFile, PROFILE_ICON_FILE } from '@shared/icons'
 import { offlineUuid } from '@shared/uuid'
 import { defaultProfileName } from '@shared/naming'
 import { DEFAULT_HOTKEYS } from '@shared/hotkeys'
@@ -88,6 +88,47 @@ const mockMods: ModInfo[] = [
 
 const icon = (letter: string, color: string): string =>
   `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="22" fill="${color}"/><text x="48" y="62" font-family="sans-serif" font-size="44" font-weight="700" fill="#fff" text-anchor="middle">${letter}</text></svg>`)}`
+
+/** Browser-only equivalent of nativeImage resizing for `npm run dev:web`. */
+function resizeMockIcon(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (file.size > 10 * 1024 * 1024) {
+      reject(new Error(t('Файл иконки слишком большой (максимум 10 МБ)')))
+      return
+    }
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error(t('Не удалось прочитать изображение')))
+    reader.onload = () => {
+      const image = new Image()
+      image.onerror = () => reject(new Error(t('Не удалось прочитать изображение')))
+      image.onload = () => {
+        const scale = Math.min(128 / image.width, 128 / image.height, 1)
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(image.width * scale))
+        canvas.height = Math.max(1, Math.round(image.height * scale))
+        canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/png'))
+      }
+      image.src = String(reader.result)
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
+function pickMockIcon(): Promise<string | undefined> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'image/png,image/jpeg,image/webp,image/gif'
+    input.onchange = () => {
+      const file = input.files?.[0]
+      if (!file) return resolve(undefined)
+      void resizeMockIcon(file).then(resolve, reject)
+    }
+    input.oncancel = () => resolve(undefined)
+    input.click()
+  })
+}
 
 const mockProjects: ModrinthProject[] = [
   { project_id: 'sodium', slug: 'sodium', title: 'Sodium', description: 'Мощный движок рендеринга, который радикально повышает производительность Minecraft.', icon_url: icon('S', '#16a34a'), downloads: 82_400_000, follow_count: 12_000, categories: ['fabric', 'optimization'], versions: ['1.21.4', '1.20.1', '1.19.4'] },
@@ -354,6 +395,7 @@ function createMock(): LauncherAPI {
     return skinsByAccount[accountId]
   }
   const backupsByProfile: Record<string, BackupInfo[]> = {}
+  const profileIcons = new Map<string, string>()
   const packsByProfile: Record<string, PackInfo[]> = {
     default: [
       { fileName: 'faithful-32x.zip', name: 'Faithful 32x', kind: 'resource', enabled: true, order: 0, size: 8_400_000, projectId: 'faithful', versionId: 'v1', source: 'modrinth' },
@@ -386,7 +428,11 @@ function createMock(): LauncherAPI {
   const commit = (next: AppState): AppState => {
     state = snapshot({
       ...next,
-      profiles: next.profiles.map((profile) => ({ ...profile, icon: normalizeIcon(profile.icon) })),
+      profiles: next.profiles.map((profile) => ({
+        ...profile,
+        icon: normalizeIcon(profile.icon),
+        iconFile: normalizeIconFile(profile.iconFile)
+      })),
       templates: next.templates.map((template) => ({ ...template, icon: normalizeIcon(template.icon) }))
     })
     return state
@@ -524,6 +570,7 @@ function createMock(): LauncherAPI {
     deleteProfile: async (id) => {
       const profiles = state.profiles.filter((profile) => profile.id !== id)
       screenshots = screenshots.filter((shot) => shot.profileId !== id)
+      profileIcons.delete(id)
       return commit({ ...state, profiles, selectedProfileId: profiles[0]?.id ?? '' })
     },
     saveTemplate: async (profileId, name) => {
@@ -572,7 +619,30 @@ function createMock(): LauncherAPI {
         playtimeMinutes: 0,
         favorite: false
       }
+      const iconUrl = profileIcons.get(profileId)
+      if (iconUrl) profileIcons.set(copy.id, iconUrl)
       return commit({ ...state, profiles: [...state.profiles, copy], selectedProfileId: copy.id })
+    },
+    getProfileIcon: async (profileId) => profileIcons.get(profileId),
+    importProfileIcon: async (profileId) => {
+      const profile = state.profiles.find((entry) => entry.id === profileId)
+      if (!profile) throw new Error(t('Сборка не найдена'))
+      const dataUrl = await pickMockIcon()
+      if (!dataUrl) return state
+      profileIcons.set(profileId, dataUrl)
+      return commit({
+        ...state,
+        profiles: state.profiles.map((entry) => entry.id === profileId
+          ? { ...entry, icon: undefined, iconFile: PROFILE_ICON_FILE }
+          : entry)
+      })
+    },
+    clearProfileIcon: async (profileId) => {
+      profileIcons.delete(profileId)
+      return commit({
+        ...state,
+        profiles: state.profiles.map((entry) => entry.id === profileId ? { ...entry, iconFile: undefined } : entry)
+      })
     },
     confirmDeleteProfile: async (id) => {
       const profile = state.profiles.find((entry) => entry.id === id)

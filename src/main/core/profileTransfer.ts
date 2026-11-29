@@ -6,7 +6,7 @@ import { BrowserWindow, dialog } from 'electron'
 import { msg } from './i18n'
 import { instanceDir } from './paths'
 import { getState, setState } from './store'
-import { normalizeIcon } from '@shared/icons'
+import { normalizeIcon, normalizeIconFile } from '@shared/icons'
 import { emitProgress, uid } from './events'
 import { createProfile } from './store'
 import { isProfileRunning } from './launch'
@@ -96,6 +96,7 @@ export function sanitizeProfile(value: Partial<Profile>, id: string, groupId?: s
     jvmArgs: typeof value.jvmArgs === 'string' ? value.jvmArgs : undefined,
     envVars: typeof value.envVars === 'string' ? value.envVars.slice(0, 16384) : undefined,
     icon: normalizeIcon(value.icon),
+    iconFile: normalizeIconFile(value.iconFile),
     createdAt: Number.isFinite(Number(value.createdAt)) ? Number(value.createdAt) : Date.now(),
     lastPlayed: Number.isFinite(lastPlayed) ? lastPlayed : undefined,
     playtimeMinutes: Number.isFinite(playtime) && playtime >= 0 ? playtime : 0,

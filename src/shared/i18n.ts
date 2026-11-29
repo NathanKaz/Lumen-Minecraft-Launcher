@@ -1497,7 +1497,24 @@ const en: Record<string, string> = {
   'Изменить иконку': 'Change icon',
   'Своя иконка (текст или emoji)': 'Custom icon (text or emoji)',
   'Сбросить': 'Reset',
-  'До 24 символов. HTML и картинки не поддерживаются.': 'Up to 24 characters. HTML and images are not supported.'
+  'До 24 символов. HTML и картинки не поддерживаются.': 'Up to 24 characters. HTML and images are not supported.',
+
+  // Instance image icons
+  'Выберите иконку сборки': 'Choose an instance icon',
+  'Изображения': 'Images',
+  'Файл иконки не найден': 'Icon file not found',
+  'Файл иконки слишком большой (максимум 10 МБ)': 'Icon file is too large (maximum 10 MB)',
+  'Не удалось прочитать изображение': 'Could not read the image',
+  'Иконка слишком большая после обработки': 'The icon is too large after processing',
+  'Загрузить файл': 'Upload file',
+  'Удалить файл иконки': 'Remove icon file',
+  'Файловая иконка заменяет текстовую.': 'An uploaded icon replaces the text icon.',
+  'Файл заменяет текстовую иконку. PNG, JPG, WebP или GIF, до 10 МБ.':
+    'An image replaces the text icon. PNG, JPG, WebP or GIF, up to 10 MB.',
+  'Иконка загружена': 'Icon uploaded',
+  'Файл иконки удалён': 'Icon file removed',
+  'Сначала сохраните сборку, чтобы добавить иконку из файла': 'Save the instance first to add an icon from a file',
+  'До 24 символов. HTML не поддерживается.': 'Up to 24 characters. HTML is not supported.'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

@@ -33,6 +33,7 @@ import { api } from '../lib/api'
 import { t } from '../lib/i18n'
 import { findProfile, useLauncher, type Page, type ProfileSection } from '../store'
 import { EmptyState, Spinner } from './ui'
+import { ProfileIcon } from './ProfileIcon'
 
 type GroupKey = 'instances' | 'instance' | 'mods' | 'worlds' | 'settings' | 'navigation' | 'actions'
 
@@ -44,6 +45,7 @@ interface SearchItem {
   keywords?: string
   icon: LucideIcon
   iconText?: string
+  profileIcon?: Profile
   run: () => void
 }
 
@@ -166,6 +168,7 @@ export function GlobalSearch(): JSX.Element {
         hint: `${profile.versionId} · ${profile.loader}${tags ? ` · #${tags.split(' ').join(' #')}` : ''}`,
         icon: Gamepad2,
         iconText: normalizeIcon(profile.icon),
+        profileIcon: profile,
         run: () => {
           setPage('library')
           void openProfile(profile.id)
@@ -418,7 +421,9 @@ export function GlobalSearch(): JSX.Element {
                         active ? 'bg-mint-400/15 text-mint-300' : 'bg-white/[0.05] text-slate-400'
                       }`}
                     >
-                      {item.iconText ? (
+                      {item.profileIcon ? (
+                        <ProfileIcon profile={item.profileIcon} className="h-8 w-8 rounded-lg text-sm" />
+                      ) : item.iconText ? (
                         <span className="max-w-full truncate px-0.5 text-base leading-none">{item.iconText}</span>
                       ) : (
                         <Icon size={16} />

@@ -69,6 +69,7 @@ import { applyMigration, previewMigration } from './core/migration'
 import { repairProfile, verifyProfile } from './core/verify'
 import { backupAllProfiles, createBackup, deleteBackup, listBackups, restoreBackup } from './core/backups'
 import { cloneProfile, exportProfiles, importProfiles } from './core/profileTransfer'
+import { clearProfileIcon, getProfileIcon, importProfileIcon } from './core/profileIcons'
 import { deletePack, installPack, listPacks, reorderPacks, togglePack } from './core/packs'
 import { checkPackUpdates, updateAllPacks, updatePack } from './core/packUpdates'
 import { checkModUpdates, updateAllMods, updateMod } from './core/modUpdates'
@@ -135,6 +136,9 @@ export function registerIpc(): void {
   handle(IPC.deleteTemplate, (templateId: string) => deleteTemplate(templateId))
   handle(IPC.applyTemplate, (templateId: string) => applyTemplate(templateId))
   handle(IPC.cloneProfile, (profileId: string) => cloneProfile(profileId))
+  handle(IPC.importProfileIcon, (profileId: string) => importProfileIcon(profileId))
+  handle(IPC.clearProfileIcon, (profileId: string) => clearProfileIcon(profileId))
+  handle(IPC.getProfileIcon, (profileId: string) => getProfileIcon(profileId))
 
   // Confirmation happens here so the native dialog shows exactly what will be deleted.
   handle(IPC.confirmDeleteProfile, async (id: string): Promise<boolean> => {
