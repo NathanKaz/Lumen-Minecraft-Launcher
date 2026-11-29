@@ -12,6 +12,7 @@ import { useLauncher } from '../store'
 import { Badge, Button, EmptyState, Modal, Spinner } from '../components/ui'
 import { InstallProgress } from '../components/InstallProgress'
 import { InstanceMods } from '../components/InstanceMods'
+import { InstanceResourcePacks } from '../components/InstanceResourcePacks'
 import { ProfileFields } from '../components/ProfileFields'
 import { ProfileIcon } from '../components/ProfileIcon'
 import { InstanceTools } from '../components/InstanceTools'
@@ -158,6 +159,7 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
     overview: t('Обзор'),
     mods: t('Моды'),
     shaders: t('Шейдеры'),
+    resourcepacks: t('Ресурспаки'),
     worlds: t('Миры'),
     screenshots: t('Скриншоты'),
     tools: t('Инструменты'),
@@ -345,6 +347,7 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
           <div className="panel p-5"><InstanceMods profileId={current.id} /></div>
         )}
         {profileSection === 'shaders' && <Shaders profileId={current.id} />}
+        {profileSection === 'resourcepacks' && <InstanceResourcePacks profileId={current.id} />}
         {profileSection === 'worlds' && (
           <div className="panel p-5"><Worlds profileId={current.id} /></div>
         )}

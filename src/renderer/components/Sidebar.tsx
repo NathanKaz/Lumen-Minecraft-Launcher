@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import {
   ArrowLeft, Camera, ChevronRight, Download, ExternalLink, Gamepad2, Github, Globe2,
-  Image as ImageIcon, LayoutDashboard, Library, Loader2, Package, Play, ScrollText, Settings,
+  Image as ImageIcon, Layers, LayoutDashboard, Library, Loader2, Package, Play, ScrollText, Settings,
   ShieldCheck, Shirt, Sparkles, Square, Wrench
 } from 'lucide-react'
 import { t } from '../lib/i18n'
@@ -44,6 +44,7 @@ const profileItems = (): Array<{ id: ProfileSection; label: string; icon: typeof
   { id: 'overview', label: t('Обзор'), icon: LayoutDashboard },
   { id: 'mods', label: t('Моды'), icon: Wrench },
   { id: 'shaders', label: t('Шейдеры'), icon: Sparkles },
+  { id: 'resourcepacks', label: t('Ресурспаки'), icon: Layers },
   { id: 'worlds', label: t('Миры'), icon: Globe2 },
   { id: 'screenshots', label: t('Скриншоты'), icon: Camera },
   { id: 'tools', label: t('Инструменты'), icon: ShieldCheck },

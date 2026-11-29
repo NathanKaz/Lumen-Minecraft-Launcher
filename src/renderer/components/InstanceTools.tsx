@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Archive, CheckCircle2, HardDriveDownload, Layers, RotateCcw, Route, Search, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { Archive, CheckCircle2, HardDriveDownload, RotateCcw, Route, ShieldCheck, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
 import { formatSize, t } from '../lib/i18n'
 import { useLauncher } from '../store'
 import { Button, Spinner } from './ui'
-import { CatalogPanel } from './CatalogPanel'
-import { PackList } from './PackList'
 import { CompatibilityPanel } from './CompatibilityPanel'
 import { MigrationPanel } from './MigrationPanel'
-import type { BackupInfo, PackInfo, PackKind, Profile, VerifyReport } from '@shared/types'
+import type { BackupInfo, Profile, VerifyReport } from '@shared/types'
 
 function formatDate(value: number): string {
   return new Date(value).toLocaleString()
@@ -147,108 +145,8 @@ function Backups({ profile }: { profile: Profile }): JSX.Element {
   )
 }
 
-function Packs({ profile }: { profile: Profile }): JSX.Element {
-  const { pushToast } = useLauncher()
-  const [kind, setKind] = useState<PackKind>('resource')
-  const [packs, setPacks] = useState<PackInfo[]>([])
-  const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [showCatalog, setShowCatalog] = useState(false)
-
-  const load = async () => {
-    setLoading(true)
-    try {
-      setPacks(await api.listPacks(profile.id, kind))
-    } catch {
-      setPacks([])
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { void load() }, [profile.id, kind])
-
-  useEffect(() => {
-    if (!showCatalog) void load()
-  }, [showCatalog])
-
-  const install = async () => {
-    setBusy(true)
-    try {
-      await api.installPack(profile.id, kind)
-      await load()
-      pushToast('success', t(kind === 'resource' ? 'Набор ресурсов установлен' : 'Набор шейдеров установлен'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const toggle = async (pack: PackInfo, enabled: boolean) => {
-    setPacks((current) => current.map((entry) => entry.fileName === pack.fileName ? { ...entry, enabled } : entry))
-    await api.togglePack(profile.id, kind, pack.fileName, enabled)
-  }
-
-  const remove = async (pack: PackInfo) => {
-    setBusy(true)
-    try {
-      await api.deletePack(profile.id, kind, pack.fileName)
-      await load()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] p-1">
-          {(['resource', 'shader'] as const).map((value) => (
-            <button
-              key={value}
-              onClick={() => setKind(value)}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${kind === value ? 'bg-mint-400/10 text-mint-300' : 'text-slate-500 hover:text-slate-300'}`}
-            >
-              {t(value === 'resource' ? 'Наборы ресурсов' : 'Шейдеры')}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setShowCatalog((value) => !value)}>
-            {showCatalog ? <Layers size={14} /> : <Search size={14} />}
-            {showCatalog ? t('Установленные') : t('Каталог')}
-          </Button>
-          {!showCatalog && (
-            <Button onClick={() => void install()} disabled={busy}>
-              {busy ? <Spinner size={14} /> : <Upload size={15} />} {t('Добавить')}
-            </Button>
-          )}
-        </div>
-      </div>
-      {showCatalog ? (
-        <CatalogPanel
-          key={kind}
-          kind={kind === 'resource' ? 'resourcepack' : 'shader'}
-          profileId={profile.id}
-        />
-      ) : (
-        <PackList
-          profileId={profile.id}
-          kind={kind}
-          packs={packs}
-          loading={loading}
-          busy={busy}
-          onChange={setPacks}
-          onReload={load}
-          onToggle={toggle}
-          onRemove={remove}
-        />
-      )}
-    </div>
-  )
-}
-
 export function InstanceTools({ profile }: { profile: Profile }): JSX.Element {
-  const [section, setSection] = useState<'verify' | 'compat' | 'migration' | 'backups' | 'packs'>('verify')
+  const [section, setSection] = useState<'verify' | 'compat' | 'migration' | 'backups'>('verify')
 
   return (
     <div className="space-y-5">
@@ -257,8 +155,7 @@ export function InstanceTools({ profile }: { profile: Profile }): JSX.Element {
           { id: 'verify', label: t('Проверить файлы'), icon: ShieldCheck },
           { id: 'compat', label: t('Совместимость'), icon: ShieldCheck },
           { id: 'migration', label: t('Смена загрузчика'), icon: Route },
-          { id: 'backups', label: t('Бэкапы миров'), icon: Archive },
-          { id: 'packs', label: t('Ресурсы и шейдеры'), icon: Layers }
+          { id: 'backups', label: t('Бэкапы миров'), icon: Archive }
         ] as const).map((item) => (
           <button
             key={item.id}
@@ -273,7 +170,6 @@ export function InstanceTools({ profile }: { profile: Profile }): JSX.Element {
       {section === 'compat' && <CompatibilityPanel profileId={profile.id} />}
       {section === 'migration' && <MigrationPanel profile={profile} />}
       {section === 'backups' && <Backups profile={profile} />}
-      {section === 'packs' && <Packs profile={profile} />}
     </div>
   )
 }

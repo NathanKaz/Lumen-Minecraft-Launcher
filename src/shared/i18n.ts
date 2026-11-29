@@ -640,6 +640,7 @@ const en: Record<string, string> = {
 
   // Packs
   'Ресурсы и шейдеры': 'Resources & shaders',
+  'Ресурспаки': 'Resource packs',
   'Наборы ресурсов': 'Resource packs',
   'Шейдеры': 'Shaders',
   'Набор ресурсов установлен': 'Resource pack installed',
