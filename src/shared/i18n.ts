@@ -1526,7 +1526,18 @@ const en: Record<string, string> = {
   'Создаётся автоматически': 'Created automatically',
   'Паки не найдены.': 'No packs found.',
   'Наборы ресурсов удалены': 'Resource packs deleted',
-  'Наборы шейдеров удалены': 'Shader packs deleted'
+  'Наборы шейдеров удалены': 'Shader packs deleted',
+
+  // Application menu shortcuts
+  'Создать ярлык в меню приложений': 'Create application menu shortcut',
+  'Удалить ярлык сборки': 'Remove instance shortcut',
+  'Ярлык создан: {path}': 'Shortcut created: {path}',
+  'Ярлык удалён': 'Shortcut removed',
+  'Запустить сборку без лаунчера': 'Launch this instance without the launcher',
+  'Ярлыки можно создавать только в собранной версии лаунчера': 'Shortcuts can only be created in a packaged build of the launcher',
+  'Сборка или игрок для ярлыка не найдены': 'The instance or player for this shortcut was not found',
+  'Не удалось запустить сборку из ярлыка': 'Could not launch the instance from the shortcut',
+  'Не удалось преобразовать иконку ярлыка': 'Could not convert the shortcut icon'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

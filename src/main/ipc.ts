@@ -80,6 +80,7 @@ import { analyzeCrash, getLogFiles, listCrashReports, readLogFile } from './core
 import { importDroppedFile } from './core/fileDrop'
 import { detectImportSources, importLauncherProfile } from './core/importLaunchers'
 import { forgetMicrosoftToken, loginMicrosoft, logoutMicrosoft, refreshMicrosoft } from './core/msa'
+import { createProfileShortcut, removeProfileShortcut } from './core/shortcuts'
 
 function handle(channel: string, fn: (...args: any[]) => unknown): void {
   ipcMain.handle(channel, async (_event, ...args: unknown[]) => {
@@ -192,6 +193,8 @@ export function registerIpc(): void {
   })
   handle(IPC.launch, (id: string) => launchGame(id))
   handle(IPC.launchIntoWorld, (id: string, world: string) => launchGame(id, { world }))
+  handle(IPC.createProfileShortcut, (profileId: string) => createProfileShortcut(profileId))
+  handle(IPC.removeProfileShortcut, (profileId: string) => removeProfileShortcut(profileId))
   handle(IPC.stopGame, () => stopGame())
   handle(IPC.stopProfile, (id: string) => stopGame(id))
   handle(IPC.getGameStatus, () => getStatus())

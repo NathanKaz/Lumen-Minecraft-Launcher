@@ -688,6 +688,10 @@ export interface LauncherAPI {
   launch(id: string): Promise<void>
   /** Launches a build straight into its most recently played world (Quick Play). */
   launchIntoWorld(id: string, world: string): Promise<void>
+  /** Creates an application-menu entry that starts the build without opening the launcher window. */
+  createProfileShortcut(profileId: string): Promise<string>
+  /** Removes a previously created application-menu entry for the build. */
+  removeProfileShortcut(profileId: string): Promise<void>
   stopGame(): Promise<void>
   /** Stops one build; leaving the id out stops every running game. */
   stopProfile(profileId: string): Promise<void>

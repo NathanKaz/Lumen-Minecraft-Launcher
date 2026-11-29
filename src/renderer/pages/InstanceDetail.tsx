@@ -3,7 +3,7 @@ import { formatSize, getLocale, t } from '../lib/i18n'
 import { motion } from 'framer-motion'
 import {
   ArrowUpRight, Box, Camera, Check, ChevronRight, Download, FolderOpen, Gamepad2, Globe2,
-  Image as ImageIcon, Layers3, Pencil, Play, Plus, ShieldCheck, Square, Trash2, Wrench, X
+  Image as ImageIcon, Layers3, Link2, Pencil, Play, Plus, ShieldCheck, Square, Trash2, Wrench, X
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { effectiveMemory } from '../lib/profiles'
@@ -190,6 +190,11 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
     if (removed) backToInstances()
   }
 
+  const createShortcut = async () => {
+    const target = await api.createProfileShortcut(current.id)
+    pushToast('success', t('Ярлык создан: {path}', { path: target }))
+  }
+
   const removeShot = async (shot: ScreenshotInfo) => {
     await api.deleteScreenshot(shot.profileId, shot.fileName)
     if (selectedShot?.profileId === shot.profileId && selectedShot.fileName === shot.fileName) setSelectedShot(null)
@@ -267,6 +272,9 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
                     <Download size={16} /> {t("Только установить")}
                   </Button>
                 )}
+                <Button onClick={() => void createShortcut()}>
+                  <Link2 size={16} /> {t("Создать ярлык в меню приложений")}
+                </Button>
                 <Button onClick={() => void api.openFolder('mods')}>
                   <FolderOpen size={16} /> {t("Папка модов")}
                 </Button>

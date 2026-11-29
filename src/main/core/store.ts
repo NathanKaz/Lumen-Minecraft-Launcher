@@ -524,6 +524,17 @@ export function selectAccount(id: string): AppState {
   return state
 }
 
+/** Selects the player that owns a build, for shortcuts launched without the UI. */
+export function selectAccountForProfile(profileId: string, accountId?: string): void {
+  const synced = snapshotActive(state!)
+  const target = (accountId && synced.accounts.find((account) => account.id === accountId))
+    ?? synced.accounts.find((account) => account.profiles.some((profile) => profile.id === profileId))
+  if (!target) throw new Error(msg('Сборка или игрок для ярлыка не найдены'))
+  if (target.id === synced.activeAccountId) return
+  state = loadAccount(synced, target)
+  saveState()
+}
+
 export function renameAccount(id: string, name: string): AppState {
   const synced = snapshotActive(state!)
   const target = synced.accounts.find((account) => account.id === id)

@@ -3,7 +3,7 @@ import { t } from '../lib/i18n'
 import { motion } from 'framer-motion'
 import {
   Activity, Bookmark, Boxes, Check, ChevronRight, Copy, Download, FolderOpen, GitCompare, GripVertical,
-  LayoutGrid, List, Pencil, Play, Plus, Search, Settings, Smile, Square, Star, Trash2, Upload, Users, Wrench
+  LayoutGrid, Link2, List, Pencil, Play, Plus, Search, Settings, Smile, Square, Star, Trash2, Unlink, Upload, Users, Wrench
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { effectiveMemory, isProfileInstalled, profileTags, sortProfiles } from '../lib/profiles'
@@ -463,6 +463,16 @@ export function Instances(): JSX.Element {
     pushToast('success', profile.favorite ? t('Убрано из избранного') : t('Добавлено в избранное'))
   }
 
+  const createShortcut = async (profile: Profile) => {
+    const target = await api.createProfileShortcut(profile.id)
+    pushToast('success', t('Ярлык создан: {path}', { path: target }))
+  }
+
+  const removeShortcut = async (profile: Profile) => {
+    await api.removeProfileShortcut(profile.id)
+    pushToast('success', t('Ярлык удалён'))
+  }
+
   const openCardMenu = (event: MouseEvent, profile: Profile) => {
     event.preventDefault()
     event.stopPropagation()
@@ -488,6 +498,8 @@ export function Instances(): JSX.Element {
         { label: t('Изменить иконку'), icon: <Smile size={14} />, onClick: () => { setEditing({ ...profile }); autoName.current = false; setCreating(false) } },
         { label: t("Изменить"), icon: <Settings size={14} />, onClick: () => { setEditing({ ...profile }); autoName.current = false; setCreating(false) } },
         { label: t('Сохранить как шаблон'), icon: <Bookmark size={14} />, onClick: () => openTemplates(profile.id) },
+        { label: t('Создать ярлык в меню приложений'), icon: <Link2 size={14} />, onClick: () => void createShortcut(profile) },
+        { label: t('Удалить ярлык сборки'), icon: <Unlink size={14} />, onClick: () => void removeShortcut(profile) },
         { label: t('Создать копию без миров'), icon: <Copy size={14} />, onClick: () => void clone(profile) },
         { label: t("Удалить сборку"), icon: <Trash2 size={14} />, tone: 'danger', onClick: () => void removeProfile(profile.id) }
       ]

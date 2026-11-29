@@ -698,6 +698,11 @@ function createMock(): LauncherAPI {
       emit('log', { level: 'game', message: t('[info] Демо-режим: игра не запускается по-настоящему'), time: Date.now() })
       emit('log', { level: 'game', message: t('[info] Переключитесь на Electron-приложение для реального запуска'), time: Date.now() })
     },
+    createProfileShortcut: async (profileId) => {
+      const name = state.profiles.find((profile) => profile.id === profileId)?.name ?? profileId
+      return `~/Applications/Lumen ${name}.desktop`
+    },
+    removeProfileShortcut: async () => undefined,
     launchIntoWorld: async (profileId, world) => {
       emit('log', { level: 'info', message: t('Демо-режим: быстрый запуск мира {world}', { world }), time: Date.now() })
       emit('toast', {

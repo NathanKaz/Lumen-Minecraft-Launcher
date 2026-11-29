@@ -31,6 +31,7 @@ interface GameSession {
 
 const sessions = new Map<string, GameSession>()
 const launching = new Set<string>()
+const exitListeners = new Set<(profileId: string) => void>()
 let lastStatus: GameStatus = 'idle'
 let launchChain: Promise<unknown> = Promise.resolve()
 let metricsTimer: NodeJS.Timeout | null = null
@@ -66,6 +67,31 @@ export function getGameMetrics(): GameMetricsMap {
 export function isProfileRunning(profileId: string): boolean {
   const status = sessions.get(profileId)?.status
   return status === 'running' || status === 'starting'
+}
+
+/** Notified when a game process exits (or fails to start) for one build. */
+export function onProfileExit(listener: (profileId: string) => void): () => void {
+  exitListeners.add(listener)
+  return () => exitListeners.delete(listener)
+}
+
+/** Resolves when the given build has no running game session left. */
+export function waitForProfileExit(profileId: string): Promise<void> {
+  return new Promise((resolve) => {
+    const unsubscribe = onProfileExit((id) => {
+      if (id !== profileId) return
+      unsubscribe()
+      resolve()
+    })
+    if (!isProfileRunning(profileId)) {
+      unsubscribe()
+      resolve()
+    }
+  })
+}
+
+function notifyProfileExit(profileId: string): void {
+  for (const listener of [...exitListeners]) listener(profileId)
 }
 
 export function stopGame(profileId?: string): void {
@@ -402,6 +428,7 @@ async function launchGameInner(profileId: string, options: LaunchOptions): Promi
     emitLog('error', error.message)
     setStatus(session, 'crashed')
     sessions.delete(profileId)
+    notifyProfileExit(profileId)
     emitGameStatuses(getGameStatuses())
   })
   child.on('close', (code) => {
@@ -410,6 +437,7 @@ async function launchGameInner(profileId: string, options: LaunchOptions): Promi
     emitLog('info', msg('Игра завершилась с кодом {code}', { code: code ?? 0 }))
     setStatus(session, code === 0 ? 'stopped' : 'crashed')
     sessions.delete(profileId)
+    notifyProfileExit(profileId)
     emitGameStatuses(getGameStatuses())
   })
 }

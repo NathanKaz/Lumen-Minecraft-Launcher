@@ -6,6 +6,8 @@ import { registerIpc } from './ipc'
 import { emitLog, emitToast } from './core/events'
 import { msg } from './core/i18n'
 import { initStore, getState } from './core/store'
+import { launchFromShortcut, shortcutLaunchArgs } from './core/shortcuts'
+import { waitForProfileExit } from './core/launch'
 import { initTray, isQuitting, markQuitting } from './core/tray'
 import { checkUpdates, shouldCheckOnStartup } from './core/updates'
 import { startScheduledBackups, stopScheduledBackups } from './core/backups'
@@ -74,7 +76,13 @@ async function bootstrap(): Promise<void> {
     app.quit()
     return
   }
-  app.on('second-instance', () => {
+  const shortcut = shortcutLaunchArgs(process.argv)
+  app.on('second-instance', (_event, argv) => {
+    const fromShortcut = shortcutLaunchArgs(argv)
+    if (fromShortcut) {
+      void launchFromShortcut(fromShortcut)
+      return
+    }
     const window = BrowserWindow.getAllWindows()[0]
     if (window) {
       if (window.isMinimized()) window.restore()
@@ -88,6 +96,16 @@ async function bootstrap(): Promise<void> {
   registerIpc()
   emitLog('info', `Lumen Launcher started · ${process.platform} · ${process.arch}`)
   emitLog('info', msg('Каталог данных: {path}', { path: dirs.root }))
+
+  // Shortcut mode: no window, no tray, no update check. The process stays alive
+  // only while the game runs, then exits so no background launcher is left behind.
+  if (shortcut) {
+    if (await launchFromShortcut(shortcut)) await waitForProfileExit(shortcut.profileId)
+    markQuitting()
+    app.quit()
+    return
+  }
+
   createWindow()
   initTray()
   startScheduledBackups()

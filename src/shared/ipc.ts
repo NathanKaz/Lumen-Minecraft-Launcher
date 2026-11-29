@@ -25,6 +25,8 @@ export const IPC = {
   installProfile: 'profile:install',
   launch: 'game:launch',
   launchIntoWorld: 'game:launchWorld',
+  createProfileShortcut: 'profile:createShortcut',
+  removeProfileShortcut: 'profile:removeShortcut',
   stopGame: 'game:stop',
   stopProfile: 'game:stopProfile',
   getGameStatus: 'game:status',
