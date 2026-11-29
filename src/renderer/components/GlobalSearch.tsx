@@ -28,6 +28,7 @@ import {
   X
 } from 'lucide-react'
 import type { ModInfo, Profile, WorldInfo } from '@shared/types'
+import { normalizeIcon } from '@shared/icons'
 import { api } from '../lib/api'
 import { t } from '../lib/i18n'
 import { findProfile, useLauncher, type Page, type ProfileSection } from '../store'
@@ -42,6 +43,7 @@ interface SearchItem {
   hint?: string
   keywords?: string
   icon: LucideIcon
+  iconText?: string
   run: () => void
 }
 
@@ -163,6 +165,7 @@ export function GlobalSearch(): JSX.Element {
         label: profile.name,
         hint: `${profile.versionId} · ${profile.loader}${tags ? ` · #${tags.split(' ').join(' #')}` : ''}`,
         icon: Gamepad2,
+        iconText: normalizeIcon(profile.icon),
         run: () => {
           setPage('library')
           void openProfile(profile.id)
@@ -415,7 +418,11 @@ export function GlobalSearch(): JSX.Element {
                         active ? 'bg-mint-400/15 text-mint-300' : 'bg-white/[0.05] text-slate-400'
                       }`}
                     >
-                      <Icon size={16} />
+                      {item.iconText ? (
+                        <span className="max-w-full truncate px-0.5 text-base leading-none">{item.iconText}</span>
+                      ) : (
+                        <Icon size={16} />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-semibold">{item.label}</span>

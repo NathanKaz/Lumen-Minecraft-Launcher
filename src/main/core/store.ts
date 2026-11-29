@@ -5,6 +5,7 @@ import fs from 'fs-extra'
 import { clearDirNames, dirs, registerAccountDir, registerProfileDir, root, safeDirName } from './paths'
 import type { Account, AccountRecord, AppState, BuildGroup, InstanceTemplate, MicrosoftCredentials, Profile, Settings } from '@shared/types'
 import { defaultProfileName } from '@shared/naming'
+import { normalizeIcon } from '@shared/icons'
 import { offlineUuid } from '@shared/uuid'
 import { DEFAULT_HOTKEYS } from '@shared/hotkeys'
 
@@ -331,10 +332,11 @@ export function setState(patch: Partial<AppState>): AppState {
 }
 
 export function createProfile(profile: Profile): AppState {
+  const sanitized: Profile = { ...profile, icon: normalizeIcon(profile.icon) }
   state = {
     ...state!,
-    profiles: [...state!.profiles, profile],
-    selectedProfileId: profile.id
+    profiles: [...state!.profiles, sanitized],
+    selectedProfileId: sanitized.id
   }
   saveState()
   return state
@@ -354,6 +356,7 @@ export function saveTemplate(profileId: string, name: string): AppState {
     jvmArgs: profile.jvmArgs,
     envVars: profile.envVars,
     groupId: profile.groupId,
+    icon: normalizeIcon(profile.icon),
     tags: profile.tags ? [...profile.tags] : undefined,
     notes: profile.notes,
     createdAt: Date.now()
@@ -381,6 +384,7 @@ export function applyTemplate(templateId: string): AppState {
     jvmArgs: template.jvmArgs,
     envVars: template.envVars,
     groupId: template.groupId,
+    icon: normalizeIcon(template.icon),
     tags: template.tags ? [...template.tags] : undefined,
     notes: template.notes,
     createdAt: Date.now(),
@@ -392,7 +396,11 @@ export function applyTemplate(templateId: string): AppState {
 export function updateProfile(id: string, patch: Partial<Profile>): AppState {
   state = {
     ...state!,
-    profiles: state!.profiles.map((profile) => (profile.id === id ? { ...profile, ...patch } : profile))
+    profiles: state!.profiles.map((profile) => {
+      if (profile.id !== id) return profile
+      const merged: Profile = { ...profile, ...patch }
+      return { ...merged, icon: normalizeIcon(merged.icon) }
+    })
   }
   saveState()
   return state

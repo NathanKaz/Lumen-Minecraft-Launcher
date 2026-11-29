@@ -6,6 +6,7 @@ import {
 import { api } from '../lib/api'
 import { selectedProfile, useLauncher } from '../store'
 import { useProfileLaunch } from '../hooks/useProfileLaunch'
+import { ProfileIcon } from '../components/ProfileIcon'
 import { Badge, Button, EmptyState, SectionHeader, Spinner } from '../components/ui'
 import type { Profile } from '@shared/types'
 
@@ -63,9 +64,7 @@ function LastPlayedCard({ profile }: { profile: Profile }): JSX.Element {
             <Play size={12} /> {t('Последняя запущенная сборка')}
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-iris-500/40 to-mint-500/30 text-iris-300">
-              <Gamepad2 size={22} />
-            </div>
+            <ProfileIcon profile={current} className="h-12 w-12 text-2xl" />
             <div className="min-w-0">
               <div className="truncate text-xl font-bold text-white">{current.name}</div>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">

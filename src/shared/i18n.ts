@@ -1490,7 +1490,14 @@ const en: Record<string, string> = {
   'Сменить загрузчик': 'Switch loader',
   'Несовместимых включённых модов: {count}. Миров: {worlds}.':
     'Incompatible enabled mods: {count}. Worlds: {worlds}.',
-  'неизвестно': 'unknown'
+  'неизвестно': 'unknown',
+
+  // Instance icons (plain text and emoji only)
+  'Иконка сборки': 'Instance icon',
+  'Изменить иконку': 'Change icon',
+  'Своя иконка (текст или emoji)': 'Custom icon (text or emoji)',
+  'Сбросить': 'Reset',
+  'До 24 символов. HTML и картинки не поддерживаются.': 'Up to 24 characters. HTML and images are not supported.'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

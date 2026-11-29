@@ -3,6 +3,7 @@ import { Check, Download, HelpCircle, Loader2, Search } from 'lucide-react'
 import { Select, Toggle } from './ui'
 import { Tooltip } from './Tooltip'
 import { EnvVarsField } from './EnvVarsField'
+import { IconPicker } from './IconPicker'
 import { t } from '../lib/i18n'
 import { api } from '../lib/api'
 import { useLauncher } from '../store'
@@ -126,6 +127,11 @@ export function ProfileFields({
       <div>
         <label className="label">{t("Название")}</label>
         <input className="input" value={profile.name} onChange={(event) => onChange({ ...profile, name: event.target.value })} />
+      </div>
+
+      <div>
+        <label className="label">{t('Иконка сборки')}</label>
+        <IconPicker value={profile.icon} onChange={(icon) => onChange({ ...profile, icon })} />
       </div>
 
       <div>

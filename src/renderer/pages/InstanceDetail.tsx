@@ -13,6 +13,7 @@ import { Badge, Button, EmptyState, Modal, Spinner } from '../components/ui'
 import { InstallProgress } from '../components/InstallProgress'
 import { InstanceMods } from '../components/InstanceMods'
 import { ProfileFields } from '../components/ProfileFields'
+import { ProfileIcon } from '../components/ProfileIcon'
 import { InstanceTools } from '../components/InstanceTools'
 import { Worlds } from './Worlds'
 import { Shaders } from './Shaders'
@@ -211,7 +212,8 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
             <div className="absolute inset-0 bg-[radial-gradient(600px_300px_at_82%_20%,rgba(124,58,237,0.22),transparent_65%)]" />
             <div className="absolute inset-0 grid-overlay opacity-60" />
             <div className="relative flex flex-col gap-7 p-7 lg:flex-row lg:items-center lg:justify-between">
-              <div className="min-w-0">
+              <div className="flex min-w-0 flex-col gap-3">
+                <ProfileIcon profile={current} className="h-14 w-14 text-3xl" />
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="mint"><Gamepad2 size={12} /> {t("Сборка")}</Badge>
                   {current.id === state.selectedProfileId && <Badge tone="iris"><Check size={12} /> {t("Активная")}</Badge>}

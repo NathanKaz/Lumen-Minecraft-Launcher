@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 're
 import { t } from '../lib/i18n'
 import { motion } from 'framer-motion'
 import {
-  Activity, Bookmark, Boxes, Check, ChevronRight, Copy, Download, FolderOpen, Gamepad2, GitCompare, GripVertical,
-  LayoutGrid, Layers3, List, Pencil, Play, Plus, Search, Settings, Square, Star, Trash2, Upload, Users, Wrench
+  Activity, Bookmark, Boxes, Check, ChevronRight, Copy, Download, FolderOpen, GitCompare, GripVertical,
+  LayoutGrid, List, Pencil, Play, Plus, Search, Settings, Smile, Square, Star, Trash2, Upload, Users, Wrench
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { effectiveMemory, isProfileInstalled, profileTags, sortProfiles } from '../lib/profiles'
@@ -12,6 +12,7 @@ import { Badge, Button, EmptyState, Modal, SectionHeader, Select, Spinner } from
 import { InstanceCompare } from '../components/InstanceCompare'
 import { InstallProgress } from '../components/InstallProgress'
 import { ProfileFields } from '../components/ProfileFields'
+import { ProfileIcon } from '../components/ProfileIcon'
 import { InstanceSignals } from '../components/InstanceSignals'
 import { ContextMenu, type ContextMenuState } from '../components/ContextMenu'
 import type { BuildGroup, ImportCandidate, ImportSource, Profile } from '@shared/types'
@@ -131,7 +132,7 @@ export function Instances(): JSX.Element {
         : profile.groupId === groupFilter)
     const normalized = query.trim().toLowerCase()
     const matchesQuery =
-      !normalized || `${profile.name} ${profile.versionId} ${profile.loader} ${profileTags(profile).join(' ')} ${profile.notes ?? ''}`
+      !normalized || `${profile.name} ${profile.versionId} ${profile.loader} ${profileTags(profile).join(' ')} ${profile.notes ?? ''} ${profile.icon ?? ''}`
         .toLowerCase().includes(normalized)
     const matchesFavorite = !favoritesOnly || Boolean(profile.favorite)
     return matchesGroup && matchesQuery && matchesFavorite
@@ -484,6 +485,7 @@ export function Instances(): JSX.Element {
           onClick: () => void toggleFavorite(profile)
         },
         { label: t("Переименовать"), icon: <Pencil size={14} />, onClick: () => setRenaming({ id: profile.id, value: profile.name }) },
+        { label: t('Изменить иконку'), icon: <Smile size={14} />, onClick: () => { setEditing({ ...profile }); autoName.current = false; setCreating(false) } },
         { label: t("Изменить"), icon: <Settings size={14} />, onClick: () => { setEditing({ ...profile }); autoName.current = false; setCreating(false) } },
         { label: t('Сохранить как шаблон'), icon: <Bookmark size={14} />, onClick: () => openTemplates(profile.id) },
         { label: t('Создать копию без миров'), icon: <Copy size={14} />, onClick: () => void clone(profile) },
@@ -650,9 +652,7 @@ export function Instances(): JSX.Element {
           >
             <GripVertical size={16} />
           </div>
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-iris-500/25 to-mint-500/20 text-iris-400">
-            {profile.modpack ? <Layers3 size={20} /> : <Gamepad2 size={20} />}
-          </div>
+          <ProfileIcon profile={profile} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               {isRenaming ? (

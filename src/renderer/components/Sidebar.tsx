@@ -10,6 +10,7 @@ import {
   findProfile, selectedProfile, useLauncher, type Page, type ProfileSection
 } from '../store'
 import { useProfileLaunch } from '../hooks/useProfileLaunch'
+import { ProfileIcon } from './ProfileIcon'
 import { APP_REPOSITORY } from '@shared/version'
 import type { Profile } from '@shared/types'
 
@@ -96,9 +97,7 @@ function ProfileNavigation({
 
         <div className="mx-1 mt-3 rounded-xl border border-mint-400/20 bg-mint-400/[0.05] p-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-iris-500/40 to-mint-500/30 text-iris-300">
-              <Gamepad2 size={17} />
-            </div>
+            <ProfileIcon profile={profile} className="h-9 w-9 rounded-lg text-base" />
             <div className="min-w-0">
               <div className="truncate text-xs font-bold text-white">{profile.name}</div>
               <div className="truncate text-[10px] text-slate-500">{profile.versionId} · {profile.loader}</div>
@@ -212,9 +211,9 @@ export function Sidebar({ onAccount }: { onAccount: () => void }): JSX.Element {
           disabled={!profile}
           className="mx-1 mb-3 flex w-[calc(100%-0.5rem)] items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5 text-left transition hover:border-mint-400/25 hover:bg-mint-400/[0.05] disabled:cursor-default disabled:hover:border-white/[0.06] disabled:hover:bg-white/[0.025]"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-iris-500/40 to-mint-500/30 text-iris-400">
-            <Gamepad2 size={17} />
-          </div>
+          {profile
+            ? <ProfileIcon profile={profile} className="h-9 w-9 rounded-lg text-base" />
+            : <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-iris-500/40 to-mint-500/30 text-iris-400"><Gamepad2 size={17} /></div>}
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-semibold text-slate-200">{profile?.name ?? t("Нет сборки")}</div>
             <div className="truncate text-[10px] text-slate-500">{profile?.versionId} · {profile?.loader}</div>

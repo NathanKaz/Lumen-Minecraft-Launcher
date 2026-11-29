@@ -61,6 +61,8 @@ export interface Profile {
   tags?: string[]
   /** User notes shown on the instance overview and in global search. */
   notes?: string
+  /** Short text or emoji shown on cards and in search; never HTML or SVG. */
+  icon?: string
   /** Most recently opened world folder, used by “Continue game”. */
   lastWorld?: string
   modpack?: {

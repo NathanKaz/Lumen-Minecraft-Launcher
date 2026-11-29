@@ -45,6 +45,7 @@ import type {
   WorldInfo,
   WorldProject
 } from '@shared/types'
+import { normalizeIcon } from '@shared/icons'
 import { offlineUuid } from '@shared/uuid'
 import { defaultProfileName } from '@shared/naming'
 import { DEFAULT_HOTKEYS } from '@shared/hotkeys'
@@ -383,7 +384,11 @@ function createMock(): LauncherAPI {
     return { ...current, accounts, activeAccountId: current.activeAccountId, account: { ...current.account, id: current.activeAccountId } }
   }
   const commit = (next: AppState): AppState => {
-    state = snapshot(next)
+    state = snapshot({
+      ...next,
+      profiles: next.profiles.map((profile) => ({ ...profile, icon: normalizeIcon(profile.icon) })),
+      templates: next.templates.map((template) => ({ ...template, icon: normalizeIcon(template.icon) }))
+    })
     return state
   }
   const load = (current: AppState, id: string): AppState => {
@@ -535,6 +540,7 @@ function createMock(): LauncherAPI {
         jvmArgs: profile.jvmArgs,
         envVars: profile.envVars,
         groupId: profile.groupId,
+        icon: profile.icon,
         tags: profile.tags ? [...profile.tags] : undefined,
         notes: profile.notes,
         createdAt: Date.now()
