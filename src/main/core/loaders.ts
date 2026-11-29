@@ -8,7 +8,9 @@ import { emitLog, emitProgress } from './events'
 import { fetchJson, fetchText } from './http'
 import { requiredJavaMajor } from './java'
 import { ensureJava } from './javaInstall'
+import { getState } from './store'
 import { installLibraries, readVersionJson, extractNatives, type VersionJson } from './install'
+import { mergeEnvVars } from '@shared/envVars'
 import type { LoaderType } from '@shared/types'
 
 function emitLoader(message: string, percent: number): void {
@@ -58,7 +60,7 @@ async function installFabric(gameVersion: string, requestedVersion?: string): Pr
   return id
 }
 
-function runInstaller(jarPath: string, args: string[], gameVersion: string): Promise<void> {
+function runInstaller(jarPath: string, args: string[], gameVersion: string, envVars?: string): Promise<void> {
   return new Promise((resolve, reject) => {
     void ensureJava(requiredJavaMajor(gameVersion)).then((java) => {
       if (!java.valid) {
@@ -67,7 +69,8 @@ function runInstaller(jarPath: string, args: string[], gameVersion: string): Pro
       }
       const child = spawn(java.path, ['-jar', jarPath, ...args], {
         cwd: dirs.root,
-        windowsHide: true
+        windowsHide: true,
+        env: { ...process.env, ...mergeEnvVars(getState().settings.envVars, envVars) }
       })
       let output = ''
       const consume = (chunk: Buffer) => {
@@ -127,7 +130,7 @@ async function firstExistingVersion(ids: string[]): Promise<string | undefined> 
   return undefined
 }
 
-async function installForge(gameVersion: string, requestedVersion?: string): Promise<string> {
+async function installForge(gameVersion: string, requestedVersion?: string, envVars?: string): Promise<string> {
   emitLoader(msg("Поиск версии Forge"), 10)
   const promotions = await fetchJson<{ promos: Record<string, string> }>(
     'https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json'
@@ -150,7 +153,7 @@ async function installForge(gameVersion: string, requestedVersion?: string): Pro
     msg("установщик Forge")
   )
   emitLoader(msg("Установка Forge (это может занять минуту)"), 50)
-  await runInstaller(jarPath, ['--installClient', dirs.root], gameVersion)
+  await runInstaller(jarPath, ['--installClient', dirs.root], gameVersion, envVars)
   const id =
     (await findInstalledLoaderVersion(gameVersion, 'forge', forgeVersion)) ??
     (await firstExistingVersion([`${gameVersion}-forge-${forgeVersion}`, `forge-${forgeVersion}`])) ??
@@ -165,7 +168,7 @@ async function installForge(gameVersion: string, requestedVersion?: string): Pro
   return id
 }
 
-async function installNeoForge(gameVersion: string, requestedVersion?: string): Promise<string> {
+async function installNeoForge(gameVersion: string, requestedVersion?: string, envVars?: string): Promise<string> {
   emitLoader(msg("Поиск версии NeoForge"), 10)
   const metadata = await fetchText('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml')
   const versions = [...metadata.matchAll(/<version>([^<]+)<\/version>/g)].map((match) => match[1])
@@ -188,7 +191,7 @@ async function installNeoForge(gameVersion: string, requestedVersion?: string): 
     msg("установщик NeoForge")
   )
   emitLoader(msg("Установка NeoForge"), 50)
-  await runInstaller(jarPath, ['--installClient', dirs.root], gameVersion)
+  await runInstaller(jarPath, ['--installClient', dirs.root], gameVersion, envVars)
   const id =
     (await findInstalledLoaderVersion(gameVersion, 'neoforge', neoVersion)) ??
     (await firstExistingVersion([`neoforge-${neoVersion}`, `${gameVersion}-neoforge-${neoVersion}`])) ??
@@ -206,10 +209,11 @@ async function installNeoForge(gameVersion: string, requestedVersion?: string): 
 export async function installLoader(
   loader: LoaderType,
   gameVersion: string,
-  requestedVersion?: string
+  requestedVersion?: string,
+  envVars?: string
 ): Promise<string | undefined> {
   if (loader === 'vanilla') return undefined
   if (loader === 'fabric') return installFabric(gameVersion, requestedVersion)
-  if (loader === 'forge') return installForge(gameVersion, requestedVersion)
-  return installNeoForge(gameVersion, requestedVersion)
+  if (loader === 'forge') return installForge(gameVersion, requestedVersion, envVars)
+  return installNeoForge(gameVersion, requestedVersion, envVars)
 }

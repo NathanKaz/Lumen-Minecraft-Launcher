@@ -697,6 +697,18 @@ const en: Record<string, string> = {
   'Требуется Java {major} или новее': 'Java {major} or newer is required',
   'Выбранная Java не подходит: нужна Java {major}+': 'The selected Java is incompatible: Java {major}+ is required',
 
+  // Environment variables
+  'Переменные окружения': 'Environment variables',
+  'Одна переменная на строку в формате КЛЮЧ=ЗНАЧЕНИЕ. Переменные сборки перекрывают глобальные с тем же именем; строки, начинающиеся с #, игнорируются. Значения поддерживают подстановки лаунчера, например каталог игры.':
+    'One variable per line as KEY=VALUE. Instance variables override global ones with the same name; lines starting with # are ignored. Values support launcher placeholders such as the game directory.',
+  'Переменные этой сборки перекрывают глобальные с тем же именем. Одна переменная на строку в формате КЛЮЧ=ЗНАЧЕНИЕ; строки, начинающиеся с #, игнорируются. Значения поддерживают подстановки лаунчера, например каталог игры.':
+    'Variables for this instance override global ones with the same name. One variable per line as KEY=VALUE; lines starting with # are ignored. Values support launcher placeholders such as the game directory.',
+  'Применяется ко всем сборкам, у которых нет своего значения.': 'Applied to every instance without an override.',
+  'Дополнительные переменные окружения для этой сборки.': 'Extra environment variables for this instance.',
+  'Некорректные строки будут проигнорированы: {count}': 'Invalid lines will be ignored: {count}',
+  'Например: MY_VAR=значение': 'For example: MY_VAR=value',
+  'Переменные окружения: {count}': 'Environment variables: {count}',
+
   // Export, import and bulk actions
   'Экспорт сборок': 'Export instances',
   'Импорт сборок': 'Import instances',

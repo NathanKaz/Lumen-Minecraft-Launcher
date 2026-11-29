@@ -48,6 +48,8 @@ export interface Profile {
   javaPath?: string
   /** Extra JVM flags appended before the main class (quotes are supported). */
   jvmArgs?: string
+  /** Extra process environment, one KEY=VALUE per line. Overrides global entries. */
+  envVars?: string
   createdAt: number
   lastPlayed?: number
   playtimeMinutes: number
@@ -93,6 +95,8 @@ export interface Settings {
   msaClientId?: string
   /** CurseForge API key used by the ready-made world catalog. */
   curseforgeApiKey?: string
+  /** Process environment shared by every build, one KEY=VALUE per line. */
+  envVars?: string
   /** User-defined shortcuts; missing actions fall back to built-in defaults. */
   hotkeys?: Partial<Hotkeys>
   theme?: ThemeMode

@@ -11,6 +11,7 @@ import { ensureJava } from './javaInstall'
 import { argValues, classpathLibraries, extractNatives, resolveVersion, type VersionJson } from './install'
 import { applySkinResourcePack } from './skins'
 import { APP_VERSION } from '@shared/version'
+import { mergeEnvVars } from '@shared/envVars'
 import type { GameStatus, JavaInfo } from '@shared/types'
 
 let child: ChildProcess | null = null
@@ -234,10 +235,18 @@ export async function launchGame(profileId: string, options: LaunchOptions = {})
     scope: profile.memory === undefined ? msg("глобально") : msg("своя")
   }))
 
+  // Build variables override global ones; values may use launcher placeholders.
+  const envOverrides = mergeEnvVars(state.settings.envVars, profile.envVars)
+  const gameEnv: NodeJS.ProcessEnv = { ...process.env }
+  for (const [key, value] of Object.entries(envOverrides)) gameEnv[key] = substitute(value)
+  if (Object.keys(envOverrides).length > 0) {
+    emitLog('info', msg('Переменные окружения: {count}', { count: Object.keys(envOverrides).length }))
+  }
+
   child = spawn(javaPath, args, {
     cwd: directory,
     windowsHide: true,
-    env: { ...process.env }
+    env: gameEnv
   })
   startedAt = Date.now()
   status('running')

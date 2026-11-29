@@ -225,7 +225,7 @@ export function GlobalSearch(): JSX.Element {
     }
 
     const settingsSections: Array<{ id: string; label: string; keywords: string; icon: LucideIcon }> = [
-      { id: 'java', label: t('Java'), keywords: 'java jdk jvm', icon: Wrench },
+      { id: 'java', label: t('Java'), keywords: 'java jdk jvm env environment переменные окружения', icon: Wrench },
       { id: 'performance', label: t('Производительность'), keywords: 'performance memory ram fps', icon: SlidersHorizontal },
       { id: 'folders', label: t('Каталоги'), keywords: 'folders paths directories', icon: FolderOpen },
       { id: 'general', label: t('Общее'), keywords: 'general language updates', icon: SettingsIcon },

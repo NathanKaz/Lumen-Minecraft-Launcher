@@ -82,6 +82,7 @@ const defaultSettings: Settings = {
   autoInstallJava: true,
   onboardingCompleted: false,
   curseforgeApiKey: '',
+  envVars: '',
   hotkeys: { ...DEFAULT_HOTKEYS },
   theme: 'dark',
   accent: 'mint',

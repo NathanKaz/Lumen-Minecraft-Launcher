@@ -231,7 +231,7 @@ function mockState(): AppState {
     profiles,
     groups,
     selectedProfileId: 'default',
-    settings: { javaPath: '', memory: 2048, width: 1280, height: 720, fullscreen: false, language: 'ru', closeBehavior: 'exit', checkUpdates: true, instancesView: 'grid', autoBackupBeforeUpdates: true, autoInstallJava: true, onboardingCompleted: true, activeSkinId: 'skin-steve', curseforgeApiKey: '', hotkeys: { ...DEFAULT_HOTKEYS }, theme: 'dark', accent: 'mint', accessibility: { uiScale: 1, compact: false, reducedMotion: false }, profileSort: 'default' },
+    settings: { javaPath: '', memory: 2048, width: 1280, height: 720, fullscreen: false, language: 'ru', closeBehavior: 'exit', checkUpdates: true, instancesView: 'grid', autoBackupBeforeUpdates: true, autoInstallJava: true, onboardingCompleted: true, activeSkinId: 'skin-steve', curseforgeApiKey: '', envVars: '', hotkeys: { ...DEFAULT_HOTKEYS }, theme: 'dark', accent: 'mint', accessibility: { uiScale: 1, compact: false, reducedMotion: false }, profileSort: 'default' },
     account: steve,
     accounts: [
       { ...steve, profiles, groups, selectedProfileId: 'default', activeSkinId: 'skin-steve' },

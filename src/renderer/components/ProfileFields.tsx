@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Download, HelpCircle, Loader2, Search } from 'lucide-react'
 import { Select, Toggle } from './ui'
 import { Tooltip } from './Tooltip'
+import { EnvVarsField } from './EnvVarsField'
 import { t } from '../lib/i18n'
 import { api } from '../lib/api'
 import { useLauncher } from '../store'
@@ -262,6 +263,11 @@ export function ProfileFields({
           />
           <p className="mt-1 text-[10px] text-slate-500">{t('Дополнительные флаги JVM для этой сборки.')}</p>
         </div>
+        <EnvVarsField
+          value={profile.envVars}
+          onChange={(envVars) => onChange({ ...profile, envVars: envVars || undefined })}
+          instance
+        />
       </div>
 
       <div>

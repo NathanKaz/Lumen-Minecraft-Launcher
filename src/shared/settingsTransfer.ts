@@ -69,6 +69,8 @@ export function parseSettingsImport(text: string): Partial<Settings> {
   if (source.onboardingCompleted !== undefined) result.onboardingCompleted = bool(source.onboardingCompleted, true)
   const activeSkinId = str(source.activeSkinId, 200)
   if (activeSkinId !== undefined) result.activeSkinId = activeSkinId
+  const envVars = str(source.envVars, 16384)
+  if (envVars !== undefined) result.envVars = envVars
   const theme = oneOf<ThemeMode>(source.theme, ['dark', 'light'])
   if (theme) result.theme = theme
   const accent = oneOf<AccentColor>(source.accent, ['mint', 'violet', 'sky', 'amber', 'rose'])

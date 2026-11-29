@@ -12,6 +12,7 @@ import { APP_LICENSE, APP_REPOSITORY, APP_VERSION } from '@shared/version'
 import { useLauncher } from '../store'
 import { Badge, Button, ProgressBar, SectionHeader, Select, Spinner, Toggle } from '../components/ui'
 import { Tooltip } from '../components/Tooltip'
+import { EnvVarsField } from '../components/EnvVarsField'
 import type { JavaInfo, LauncherInfo, ScheduledBackupSettings, UpdateDownload, UpdateInfo } from '@shared/types'
 
 const AZURE_PORTAL = 'https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade'
@@ -94,7 +95,10 @@ export function Settings(): JSX.Element {
   const normalizedSettingsQuery = settingsQuery.trim().toLowerCase()
   const matchesSection = (title: string, keywords: string): boolean =>
     !normalizedSettingsQuery || `${title} ${keywords}`.toLowerCase().includes(normalizedSettingsQuery)
-  const showJava = matchesSection('Java', `${t('Путь к Java')} ${t('Автоматически устанавливать Java')} java jvm джава путь path auto`)
+  const showJava = matchesSection(
+    'Java',
+    `${t('Путь к Java')} ${t('Автоматически устанавливать Java')} ${t('Переменные окружения')} java jvm env environment джава путь переменные path auto`
+  )
   const showPerformance = matchesSection(
     t('Производительность'),
     `${t('Память')} ${t('Ширина окна')} ${t('Высота окна')} ${t('Полноэкранный режим')} memory ram память разрешение fullscreen resolution width height`
@@ -280,6 +284,10 @@ export function Settings(): JSX.Element {
                 onChange={() => void update({ autoInstallJava: settings.autoInstallJava === false })}
               />
             </div>
+            <EnvVarsField
+              value={settings.envVars}
+              onChange={(envVars) => void update({ envVars: envVars || undefined })}
+            />
           </div>
         </div>
         )}

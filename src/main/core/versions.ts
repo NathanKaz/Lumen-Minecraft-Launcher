@@ -50,7 +50,7 @@ export async function installProfile(
   if (profile.loader !== 'vanilla') {
     await ensureJava(requiredJavaMajor(profile.versionId), profileId)
   }
-  const loaderVersionId = await installLoader(profile.loader, profile.versionId, loaderVersion)
+  const loaderVersionId = await installLoader(profile.loader, profile.versionId, loaderVersion, profile.envVars)
   const launchId = loaderVersionId ?? profile.versionId
   const resolved = await resolveVersion(launchId)
   extractNatives({ ...resolved, id: launchId })

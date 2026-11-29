@@ -91,6 +91,7 @@ export function sanitizeProfile(value: Partial<Profile>, id: string, groupId?: s
     groupId,
     javaPath: typeof value.javaPath === 'string' ? value.javaPath : undefined,
     jvmArgs: typeof value.jvmArgs === 'string' ? value.jvmArgs : undefined,
+    envVars: typeof value.envVars === 'string' ? value.envVars.slice(0, 16384) : undefined,
     createdAt: Number.isFinite(Number(value.createdAt)) ? Number(value.createdAt) : Date.now(),
     lastPlayed: Number.isFinite(lastPlayed) ? lastPlayed : undefined,
     playtimeMinutes: Number.isFinite(playtime) && playtime >= 0 ? playtime : 0,
