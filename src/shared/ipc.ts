@@ -85,6 +85,10 @@ export const IPC = {
   installPack: 'packs:install',
   togglePack: 'packs:toggle',
   deletePack: 'packs:delete',
+  reorderPacks: 'packs:reorder',
+  checkPackUpdates: 'packs:checkUpdates',
+  updatePack: 'packs:update',
+  updateAllPacks: 'packs:updateAll',
 
   // Mod updates
   checkModUpdates: 'mods:checkUpdates',

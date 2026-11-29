@@ -81,7 +81,8 @@ async function downloadPack(
   if (kind === 'resourcepack' || kind === 'shader') {
     await fs.writeJson(`${destination}.lumen.json`, {
       projectId,
-      versionId: version?.id
+      versionId: version?.id,
+      source: 'modrinth'
     }).catch(() => undefined)
     await setPackEnabled(profileId, kind === 'resourcepack' ? 'resource' : 'shader', path.basename(destination), true)
   }

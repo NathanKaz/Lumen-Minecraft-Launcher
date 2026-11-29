@@ -3,8 +3,9 @@ import { Archive, CheckCircle2, HardDriveDownload, Layers, RotateCcw, Search, Sh
 import { api } from '../lib/api'
 import { formatSize, t } from '../lib/i18n'
 import { useLauncher } from '../store'
-import { Badge, Button, Spinner, Toggle } from './ui'
+import { Button, Spinner } from './ui'
 import { CatalogPanel } from './CatalogPanel'
+import { PackList } from './PackList'
 import { CompatibilityPanel } from './CompatibilityPanel'
 import type { BackupInfo, PackInfo, PackKind, Profile, VerifyReport } from '@shared/types'
 
@@ -228,31 +229,18 @@ function Packs({ profile }: { profile: Profile }): JSX.Element {
           kind={kind === 'resource' ? 'resourcepack' : 'shader'}
           profileId={profile.id}
         />
-      ) : loading ? (
-        <div className="flex items-center justify-center py-8"><Spinner size={20} /></div>
-      ) : packs.length ? (
-        <div className="space-y-2">
-          {packs.map((pack) => (
-            <div key={pack.fileName} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <Layers size={17} className={pack.enabled ? 'text-mint-400' : 'text-slate-600'} />
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-slate-100">{pack.name}</div>
-                  <div className="mt-0.5 text-[10px] text-slate-500">{formatSize(pack.size)} · <span className="font-mono">{pack.fileName}</span></div>
-                </div>
-                {pack.enabled && <Badge tone="mint">{t('Включён')}</Badge>}
-              </div>
-              <div className="flex items-center gap-3">
-                <Toggle checked={pack.enabled} onChange={() => void toggle(pack, !pack.enabled)} />
-                <Button onClick={() => void remove(pack)} disabled={busy}><Trash2 size={14} /></Button>
-              </div>
-            </div>
-          ))}
-        </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-xs text-slate-500">
-          {t(kind === 'resource' ? 'Наборов ресурсов пока нет.' : 'Наборов шейдеров пока нет.')}
-        </div>
+        <PackList
+          profileId={profile.id}
+          kind={kind}
+          packs={packs}
+          loading={loading}
+          busy={busy}
+          onChange={setPacks}
+          onReload={load}
+          onToggle={toggle}
+          onRemove={remove}
+        />
       )}
     </div>
   )

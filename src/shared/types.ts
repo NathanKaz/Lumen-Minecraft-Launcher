@@ -463,9 +463,22 @@ export interface PackInfo {
   kind: PackKind
   enabled: boolean
   size: number
-  /** Set when the pack was installed from a Modrinth catalog project. */
+  /** Index in `resourcePacks` (`shaderPack` entries all use 0). */
+  order: number
+  /** Set when the pack was installed from a catalog project. */
   projectId?: string
   versionId?: string
+  source?: 'modrinth' | 'curseforge'
+}
+
+export interface PackUpdateInfo {
+  fileName: string
+  name: string
+  kind: PackKind
+  currentVersion: string
+  latestVersion: string
+  projectId: string
+  source: 'modrinth' | 'curseforge'
 }
 
 export interface ModUpdateInfo {
@@ -704,6 +717,11 @@ export interface LauncherAPI {
   installPack(profileId: string, kind: PackKind): Promise<void>
   togglePack(profileId: string, kind: PackKind, fileName: string, enabled: boolean): Promise<void>
   deletePack(profileId: string, kind: PackKind, fileName: string): Promise<void>
+  /** Saves the priority order of resource packs (last entry wins in Minecraft). */
+  reorderPacks(profileId: string, kind: PackKind, fileNames: string[]): Promise<void>
+  checkPackUpdates(profileId: string, kind: PackKind): Promise<PackUpdateInfo[]>
+  updatePack(profileId: string, kind: PackKind, fileName: string, versionId?: string): Promise<void>
+  updateAllPacks(profileId: string, kind: PackKind): Promise<number>
 
   checkModUpdates(profileId: string): Promise<ModUpdateInfo[]>
   updateMod(profileId: string, fileName: string, versionId: string): Promise<void>

@@ -65,7 +65,8 @@ import { checkCompatibility } from './core/compatibility'
 import { repairProfile, verifyProfile } from './core/verify'
 import { backupAllProfiles, createBackup, deleteBackup, listBackups, restoreBackup } from './core/backups'
 import { exportProfiles, importProfiles } from './core/profileTransfer'
-import { deletePack, installPack, listPacks, togglePack } from './core/packs'
+import { deletePack, installPack, listPacks, reorderPacks, togglePack } from './core/packs'
+import { checkPackUpdates, updateAllPacks, updatePack } from './core/packUpdates'
 import { checkModUpdates, updateAllMods, updateMod } from './core/modUpdates'
 import { installCatalogProject } from './core/catalog'
 import { searchCatalog } from './core/catalogSearch'
@@ -322,6 +323,24 @@ export function registerIpc(): void {
   )
   handle(IPC.deletePack, (profileId: string, kind: 'resource' | 'shader', fileName: string) =>
     deletePack(profileId, kind, fileName)
+  )
+  handle(IPC.reorderPacks, (profileId: string, kind: 'resource' | 'shader', fileNames: string[]) =>
+    reorderPacks(profileId, kind, fileNames)
+  )
+  handle(IPC.checkPackUpdates, (profileId: string, kind: 'resource' | 'shader') => checkPackUpdates(profileId, kind))
+  handle(IPC.updatePack, (profileId: string, kind: 'resource' | 'shader', fileName: string, versionId?: string) =>
+    runTaskAndWait({
+      label: msg('Обновление пака'),
+      phase: 'mod',
+      run: ({ signal, taskId }) => updatePack(profileId, kind, fileName, versionId)
+    })
+  )
+  handle(IPC.updateAllPacks, (profileId: string, kind: 'resource' | 'shader') =>
+    runTaskAndWait({
+      label: msg('Обновление всех паков'),
+      phase: 'mod',
+      run: () => updateAllPacks(profileId, kind)
+    })
   )
 
   // Mod updates

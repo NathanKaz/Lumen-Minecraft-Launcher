@@ -99,6 +99,10 @@ const api: LauncherAPI = {
   installPack: (profileId, kind) => invoke(IPC.installPack, profileId, kind),
   togglePack: (profileId, kind, fileName, enabled) => invoke(IPC.togglePack, profileId, kind, fileName, enabled),
   deletePack: (profileId, kind, fileName) => invoke(IPC.deletePack, profileId, kind, fileName),
+  reorderPacks: (profileId, kind, fileNames) => invoke(IPC.reorderPacks, profileId, kind, fileNames),
+  checkPackUpdates: (profileId, kind) => invoke(IPC.checkPackUpdates, profileId, kind),
+  updatePack: (profileId, kind, fileName, versionId) => invoke(IPC.updatePack, profileId, kind, fileName, versionId),
+  updateAllPacks: (profileId, kind) => invoke(IPC.updateAllPacks, profileId, kind),
 
   checkModUpdates: (profileId) => invoke(IPC.checkModUpdates, profileId),
   updateMod: (profileId, fileName, versionId) => invoke(IPC.updateMod, profileId, fileName, versionId),

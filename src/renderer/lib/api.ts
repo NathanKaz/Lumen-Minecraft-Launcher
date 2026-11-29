@@ -27,6 +27,7 @@ import type {
   ModrinthProject,
   ModrinthProjectDetails,
   PackInfo,
+  PackUpdateInfo,
   PackKind,
   ProgressPayload,
   Profile,
@@ -351,8 +352,8 @@ function createMock(): LauncherAPI {
   const backupsByProfile: Record<string, BackupInfo[]> = {}
   const packsByProfile: Record<string, PackInfo[]> = {
     default: [
-      { fileName: 'faithful-32x.zip', name: 'Faithful 32x', kind: 'resource', enabled: true, size: 8_400_000 },
-      { fileName: 'beautiful-shaders.zip', name: 'Beautiful Shaders', kind: 'shader', enabled: false, size: 2_100_000, projectId: 'shader-bs' }
+      { fileName: 'faithful-32x.zip', name: 'Faithful 32x', kind: 'resource', enabled: true, order: 0, size: 8_400_000, projectId: 'faithful', versionId: 'v1', source: 'modrinth' },
+      { fileName: 'beautiful-shaders.zip', name: 'Beautiful Shaders', kind: 'shader', enabled: false, order: 0, size: 2_100_000, projectId: 'shader-bs' }
     ]
   }
   const modsByProfile: Record<string, ModInfo[]> = {
@@ -1019,6 +1020,7 @@ function createMock(): LauncherAPI {
         name: t(kind === 'resource' ? 'Новый набор ресурсов' : 'Новый набор шейдеров'),
         kind,
         enabled: false,
+        order: (packsByProfile[profileId] ?? []).filter((entry) => entry.kind === kind).length,
         size: 3_200_000
       }
       packsByProfile[profileId] = [...(packsByProfile[profileId] ?? []), pack]
@@ -1033,6 +1035,37 @@ function createMock(): LauncherAPI {
       packsByProfile[profileId] = (packsByProfile[profileId] ?? []).filter(
         (pack) => !(pack.fileName === fileName && pack.kind === kind)
       )
+    },
+    reorderPacks: async (profileId, kind, fileNames) => {
+      packsByProfile[profileId] = (packsByProfile[profileId] ?? []).map((pack) =>
+        pack.kind === kind ? { ...pack, order: fileNames.indexOf(pack.fileName) } : pack
+      )
+    },
+    checkPackUpdates: async (profileId, kind): Promise<PackUpdateInfo[]> => {
+      await wait(250)
+      return (packsByProfile[profileId] ?? [])
+        .filter((pack) => pack.kind === kind && pack.projectId)
+        .map((pack) => ({
+          fileName: pack.fileName,
+          name: pack.name,
+          kind,
+          currentVersion: pack.versionId ?? '1.0',
+          latestVersion: '2.0',
+          projectId: pack.projectId!,
+          source: pack.source ?? 'modrinth'
+        }))
+    },
+    updatePack: async (profileId, kind, fileName) => {
+      await mockProgress(t('Обновление пака'), 'mod')
+      packsByProfile[profileId] = (packsByProfile[profileId] ?? []).map((pack) =>
+        pack.fileName === fileName ? { ...pack, versionId: '2.0' } : pack
+      )
+      emit('toast', { id: nextToastId(), type: 'success', message: t('Пак обновлён') })
+    },
+    updateAllPacks: async (profileId, kind) => {
+      const updates = await api.checkPackUpdates(profileId, kind)
+      for (const update of updates) await api.updatePack(profileId, kind, update.fileName)
+      return updates.length
     },
 
     checkModUpdates: async (profileId): Promise<ModUpdateInfo[]> => {
@@ -1100,9 +1133,11 @@ function createMock(): LauncherAPI {
           name: project?.title ?? projectId,
           kind: kind === 'shader' ? 'shader' : 'resource',
           enabled: true,
+          order: (packsByProfile[profileId] ?? []).filter((entry) => entry.kind === kind).length,
           size: 2_100_000,
           projectId,
-          versionId
+          versionId,
+          source: 'modrinth'
         }
         packsByProfile[profileId] = [
           ...(packsByProfile[profileId] ?? []).filter((entry) => entry.projectId !== projectId),

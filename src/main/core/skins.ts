@@ -263,3 +263,21 @@ export async function setPackEnabled(profileId: string, kind: 'resource' | 'shad
   }
   await fs.writeFile(optionsPath, lines.join('\n'))
 }
+
+/** Writes the explicit resource pack priority; `vanilla` always stays first. */
+export async function setPackOrder(profileId: string, orderedFileNames: string[]): Promise<void> {
+  const optionsPath = path.join(instanceDir(profileId), 'options.txt')
+  if (!(await fs.pathExists(optionsPath))) return
+  const lines = (await fs.readFile(optionsPath, 'utf8')).split(/\r?\n/)
+  const key = 'resourcePacks:'
+  const index = lines.findIndex((line) => line.startsWith(key))
+  const current = index >= 0 ? parseJsonStringArray(lines[index].slice(key.length)) : ['vanilla']
+  const managed = new Set(orderedFileNames.map((fileName) => `file/${path.basename(fileName)}`))
+  const others = current.filter((entry) => !managed.has(entry) && entry !== 'vanilla')
+  const ordered = ['vanilla', ...orderedFileNames.map((fileName) => `file/${path.basename(fileName)}`), ...others]
+  const deduped = ordered.filter((entry, position) => ordered.indexOf(entry) === position)
+  const updated = `${key}${JSON.stringify(deduped)}`
+  if (index >= 0) lines[index] = updated
+  else lines.push(updated)
+  await fs.writeFile(optionsPath, lines.join('\n'))
+}

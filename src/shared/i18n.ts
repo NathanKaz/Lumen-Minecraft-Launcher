@@ -1439,7 +1439,21 @@ const en: Record<string, string> = {
   'Нет запущенных игр': 'No games running',
   '{cpu}% · {memory} МБ': '{cpu}% · {memory} MB',
   '{cpu}% · {memory} МБ · {minutes} мин': '{cpu}% · {memory} MB · {minutes} min',
-  'PID {pid}': 'PID {pid}'
+  'PID {pid}': 'PID {pid}',
+
+  // Resource and shader pack manager
+  'Перетащите паки: последний имеет наивысший приоритет': 'Drag packs: the last one has the highest priority',
+  'Доступны обновления': 'Updates available',
+  'Обновлено паков: {count}': 'Updated {count} packs',
+  'Выбрано паков для обновления: {count}': 'Packs selected for update: {count}',
+  'Не удалось проверить обновление пака {name}: {error}': 'Could not check updates for pack {name}: {error}',
+  'Этот пак установлен локально и не поддерживает обновления': 'This pack was installed locally and does not support updates',
+  'Версия {id} не найдена': 'Version {id} not found',
+  'Обновление {name}': 'Updating {name}',
+  'Пак {name} обновлён до версии {version}': 'Pack {name} updated to version {version}',
+  'Обновление пака': 'Updating pack',
+  'Обновление всех паков': 'Updating all packs',
+  'Пак обновлён': 'Pack updated'
 }
 
 export function translate(key: string, locale: Locale, params?: TranslateParams): string {

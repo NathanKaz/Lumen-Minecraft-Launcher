@@ -242,6 +242,19 @@ export async function resolveCurseforgeFile(
   )[0]
 }
 
+/** Resolves a direct download task for a known CurseForge file id. */
+export async function curseforgeFileDownload(projectId: string, fileId: string): Promise<{ url: string; sha1?: string; size: number; filename: string }> {
+  const file = await cfFetch<CfFile>(`/mods/${encodeURIComponent(projectId)}/files/${encodeURIComponent(fileId)}`)
+  const url = file.downloadUrl
+    ?? (await cfFetch<{ data: string }>(`/mods/${encodeURIComponent(projectId)}/files/${file.id}/download-url`)).data
+  return {
+    url,
+    sha1: file.hashes?.find((hash) => hash.algo === 1)?.value,
+    size: file.fileLength ?? 0,
+    filename: file.fileName
+  }
+}
+
 async function downloadFile(file: CfFile, kind: CatalogKind, label: string, opts?: InstallOptions): Promise<string> {
   const url = file.downloadUrl
     ?? (await cfFetch<{ data: string }>(`/mods/${encodeURIComponent(String(file.modId ?? 0))}/files/${file.id}/download-url`)).data
@@ -276,7 +289,7 @@ async function downloadFile(file: CfFile, kind: CatalogKind, label: string, opts
 }
 
 async function writeSidecar(destination: string, projectId: string, fileId: number): Promise<void> {
-  await fs.writeJson(`${destination}.lumen.json`, { projectId, versionId: String(fileId) }).catch(() => undefined)
+  await fs.writeJson(`${destination}.lumen.json`, { projectId, versionId: String(fileId), source: 'curseforge' }).catch(() => undefined)
 }
 
 async function installDatapack(profileId: string, archive: string, fallbackName: string): Promise<void> {
