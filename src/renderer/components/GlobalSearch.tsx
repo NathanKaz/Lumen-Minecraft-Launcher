@@ -256,6 +256,7 @@ export function GlobalSearch(): JSX.Element {
     const navigation: Array<{ id: Page; label: string; keywords: string; icon: LucideIcon }> = [
       { id: 'home', label: t('Главная'), keywords: 'home main', icon: LayoutDashboard },
       { id: 'library', label: t('Библиотека'), keywords: 'library builds instances сборки', icon: Library },
+      { id: 'worlds', label: t('Миры'), keywords: 'worlds saves all instances', icon: Map },
       { id: 'screenshots', label: t('Скриншоты'), keywords: 'screenshots f2', icon: ImageIcon },
       { id: 'skins', label: t('Скины'), keywords: 'skins player', icon: Shirt },
       { id: 'modpacks', label: t('Модпаки'), keywords: 'modpacks modrinth', icon: Package },

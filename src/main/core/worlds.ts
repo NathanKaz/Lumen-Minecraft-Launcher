@@ -121,6 +121,24 @@ export async function listWorlds(profileId: string): Promise<WorldInfo[]> {
   return result.sort((a, b) => (b.lastPlayed ?? b.modifiedAt) - (a.lastPlayed ?? a.modifiedAt))
 }
 
+/** Lists saves from every instance, tagged with the profile they belong to. */
+export async function listAllWorlds(): Promise<WorldInfo[]> {
+  const profiles = getState().profiles
+  const groups = await Promise.all(
+    profiles.map(async (profile) => {
+      try {
+        const worlds = await listWorlds(profile.id)
+        return worlds.map((world) => ({ ...world, profileId: profile.id, profileName: profile.name }))
+      } catch {
+        return [] as WorldInfo[]
+      }
+    })
+  )
+  return groups
+    .flat()
+    .sort((a, b) => (b.lastPlayed ?? b.modifiedAt) - (a.lastPlayed ?? a.modifiedAt))
+}
+
 /** Imports a .zip/.mcworld file into the instance's saves folder. */
 export async function importWorldFile(profileId: string): Promise<void> {
   const parent = BrowserWindow.getFocusedWindow()

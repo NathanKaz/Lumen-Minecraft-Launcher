@@ -225,7 +225,8 @@ const mockSkins: SkinInfo[] = [
 
 const mockLocalWorlds: WorldInfo[] = [
   { dirName: 'Новый мир', name: 'Новый мир', version: '1.20.1', lastPlayed: Date.now() - 3_600_000, size: 42_000_000, modifiedAt: Date.now() - 3_600_000, iconUrl: icon('Н', '#16a34a') },
-  { dirName: 'Hardcore', name: 'Hardcore', version: '1.20.1', lastPlayed: Date.now() - 172_800_000, size: 18_400_000, modifiedAt: Date.now() - 172_800_000, iconUrl: icon('H', '#b45309') }
+  { dirName: 'Hardcore', name: 'Hardcore', version: '1.20.1', lastPlayed: Date.now() - 172_800_000, size: 18_400_000, modifiedAt: Date.now() - 172_800_000, iconUrl: icon('H', '#b45309') },
+  { dirName: 'Skyblock', name: 'Skyblock', version: '1.21.4', lastPlayed: Date.now() - 259_200_000, size: 31_200_000, modifiedAt: Date.now() - 259_200_000, iconUrl: icon('S', '#2563eb') }
 ]
 
 const mockCatalog: ModrinthProject[] = [
@@ -1269,6 +1270,14 @@ function createMock(): LauncherAPI {
     },
 
     listWorlds: async () => mockLocalWorlds.map((world) => ({ ...world })),
+    listAllWorlds: async () => {
+      const profiles = state.profiles
+      if (!profiles.length) return []
+      return mockLocalWorlds.map((world, index) => {
+        const profile = profiles[index % profiles.length]
+        return { ...world, profileId: profile.id, profileName: profile.name }
+      })
+    },
     importWorldFile: async () => {
       emit('toast', { id: nextToastId(), type: 'success', message: t('Мир установлен') })
     },

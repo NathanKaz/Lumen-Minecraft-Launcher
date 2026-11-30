@@ -43,6 +43,7 @@ import {
   exportWorld,
   importWorldFile,
   installWorld,
+  listAllWorlds,
   listWorlds,
   renameWorld
 } from './core/worlds'
@@ -403,6 +404,7 @@ export function registerIpc(): void {
 
   // Local worlds
   handle(IPC.listWorlds, (profileId: string) => listWorlds(profileId))
+  handle(IPC.listAllWorlds, () => listAllWorlds())
   handle(IPC.importWorldFile, (profileId: string) => importWorldFile(profileId))
   handle(IPC.exportWorld, (profileId: string, dirName: string) => exportWorld(profileId, dirName))
   handle(IPC.copyWorld, (profileId: string, dirName: string, targetProfileId: string) =>
@@ -452,8 +454,8 @@ export function registerIpc(): void {
     emitToast('success', msg('Установлено модов: {count}', { count: result.filePaths.length }))
   })
 
-  ipcMain.handle(IPC.openFolder, async (_event, kind: 'root' | 'instances' | 'mods' | 'screenshots' | 'logs' | 'saves' | 'datapacks') => {
-    const profileId = getState().selectedProfileId
+  ipcMain.handle(IPC.openFolder, async (_event, kind: 'root' | 'instances' | 'mods' | 'screenshots' | 'logs' | 'saves' | 'datapacks', requestedProfileId?: string) => {
+    const profileId = requestedProfileId ?? getState().selectedProfileId
     const targets: Record<typeof kind, string> = {
       root: dirs.root,
       instances: dirs.instances,

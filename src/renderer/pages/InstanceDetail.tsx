@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { formatSize, getLocale, t } from '../lib/i18n'
 import { motion } from 'framer-motion'
 import {
-  ArrowUpRight, Box, Camera, Check, ChevronRight, Download, FolderOpen, Gamepad2, Globe2,
+  ArrowUpRight, Box, Camera, Check, ChevronLeft, ChevronRight, Download, FolderOpen, Gamepad2, Globe2,
   Image as ImageIcon, Layers3, Link2, Pencil, Play, Plus, ShieldCheck, Square, Trash2, Wrench, X
 } from 'lucide-react'
 import { api } from '../lib/api'
@@ -203,6 +203,31 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
     setShots((currentShots) => currentShots.filter((item) => !(item.profileId === shot.profileId && item.fileName === shot.fileName)))
     pushToast('info', t("Скриншот удалён"))
   }
+
+  const selectedShotIndex = selectedShot
+    ? shots.findIndex((shot) => shot.profileId === selectedShot.profileId && shot.fileName === selectedShot.fileName)
+    : -1
+  const canStepShot = selectedShotIndex >= 0 && shots.length > 1
+
+  const stepShot = (delta: number) => {
+    if (!canStepShot) return
+    setSelectedShot(shots[(selectedShotIndex + delta + shots.length) % shots.length])
+  }
+
+  // Arrow keys leaf through the instance gallery while a screenshot is open.
+  useEffect(() => {
+    if (!selectedShot) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
+      if (!delta) return
+      event.preventDefault()
+      const index = shots.findIndex((shot) => shot.profileId === selectedShot.profileId && shot.fileName === selectedShot.fileName)
+      if (shots.length < 2 || index < 0) return
+      setSelectedShot(shots[(index + delta + shots.length) % shots.length])
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [selectedShot, shots])
 
   const quickActions = [
     { id: 'mods' as const, label: t('Моды'), hint: t('{count} модов', { count: counts.mods }), icon: Wrench, tone: 'text-iris-400' },
@@ -424,7 +449,34 @@ export function InstanceDetail({ profile }: { profile: Profile }): JSX.Element {
       <Modal open={Boolean(selectedShot)} onClose={() => setSelectedShot(null)} title={selectedShot?.name ?? ''} width="max-w-4xl">
         {selectedShot && (
           <div className="space-y-4">
-            <img src={selectedShot.dataUrl} alt={selectedShot.name} className="w-full rounded-xl border border-white/[0.06] object-contain" />
+            <div className="relative">
+              <img src={selectedShot.dataUrl} alt={selectedShot.name} className="w-full rounded-xl border border-white/[0.06] object-contain" />
+              {canStepShot && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepShot(-1)}
+                    aria-label={t('Предыдущий скриншот')}
+                    title={t('Предыдущий скриншот')}
+                    className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur transition hover:bg-black/80"
+                  >
+                    <ChevronLeft size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepShot(1)}
+                    aria-label={t('Следующий скриншот')}
+                    title={t('Следующий скриншот')}
+                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur transition hover:bg-black/80"
+                  >
+                    <ChevronRight size={22} />
+                  </button>
+                  <div className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    {selectedShotIndex + 1} / {shots.length}
+                  </div>
+                </>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                 <Badge tone="mint">{current.name}</Badge>

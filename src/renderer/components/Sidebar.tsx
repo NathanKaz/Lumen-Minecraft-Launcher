@@ -32,6 +32,7 @@ function ProjectLink(): JSX.Element {
 const items = (): Array<{ id: Page; label: string; icon: typeof LayoutDashboard }> => [
   { id: 'home', label: t("Главная"), icon: LayoutDashboard },
   { id: 'library', label: t("Библиотека"), icon: Library },
+  { id: 'worlds', label: t("Миры"), icon: Globe2 },
   { id: 'screenshots', label: t("Скриншоты"), icon: ImageIcon },
   { id: 'skins', label: t("Скины"), icon: Shirt },
   { id: 'modpacks', label: t("Модпаки"), icon: Package },

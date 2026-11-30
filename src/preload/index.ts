@@ -67,7 +67,7 @@ const api: LauncherAPI = {
   getJavaInfo: () => invoke(IPC.getJavaInfo),
   detectJava: () => invoke(IPC.detectJava),
   ensureJava: (major, profileId, explicit) => invoke(IPC.ensureJava, major, profileId, explicit),
-  openFolder: (kind) => invoke(IPC.openFolder, kind),
+  openFolder: (kind, profileId) => invoke(IPC.openFolder, kind, profileId),
   getLogs: () => invoke(IPC.getLogs),
   clearLogs: () => invoke(IPC.clearLogs),
   onProgress: (cb) => subscribe(EVENTS.progress, cb),
@@ -121,6 +121,7 @@ const api: LauncherAPI = {
   updateMod: (profileId, fileName, versionId) => invoke(IPC.updateMod, profileId, fileName, versionId),
 
   listWorlds: (profileId) => invoke(IPC.listWorlds, profileId),
+  listAllWorlds: () => invoke(IPC.listAllWorlds),
   importWorldFile: (profileId) => invoke(IPC.importWorldFile, profileId),
   exportWorld: (profileId, dirName) => invoke(IPC.exportWorld, profileId, dirName),
   copyWorld: (profileId, dirName, targetProfileId) => invoke(IPC.copyWorld, profileId, dirName, targetProfileId),

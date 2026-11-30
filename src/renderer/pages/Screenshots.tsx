@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatSize, getLocale, t } from '../lib/i18n'
 import { motion } from 'framer-motion'
-import { Camera, Download, FolderOpen, Image as ImageIcon, Trash2, X } from 'lucide-react'
+import { Camera, ChevronLeft, ChevronRight, Download, FolderOpen, Image as ImageIcon, Trash2, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { useLauncher } from '../store'
 import { Badge, Button, EmptyState, Modal, SectionHeader, Select } from '../components/ui'
@@ -35,6 +35,31 @@ export function Screenshots(): JSX.Element {
   useEffect(() => {
     void load()
   }, [filter])
+
+  const selectedIndex = selected
+    ? shots.findIndex((shot) => shot.profileId === selected.profileId && shot.fileName === selected.fileName)
+    : -1
+  const canStep = selectedIndex >= 0 && shots.length > 1
+
+  const step = (delta: number) => {
+    if (!canStep) return
+    setSelected(shots[(selectedIndex + delta + shots.length) % shots.length])
+  }
+
+  // Arrow keys leaf through the gallery while a screenshot is open.
+  useEffect(() => {
+    if (!selected) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
+      if (!delta) return
+      event.preventDefault()
+      const index = shots.findIndex((shot) => shot.profileId === selected.profileId && shot.fileName === selected.fileName)
+      if (shots.length < 2 || index < 0) return
+      setSelected(shots[(index + delta + shots.length) % shots.length])
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [selected, shots])
 
   const remove = async (shot: ScreenshotInfo) => {
     await api.deleteScreenshot(shot.profileId, shot.fileName)
@@ -115,7 +140,34 @@ export function Screenshots(): JSX.Element {
       <Modal open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.name ?? ''} width="max-w-4xl">
         {selected && (
           <div className="space-y-4">
-            <img src={selected.dataUrl} alt={selected.name} className="w-full rounded-xl border border-white/[0.06] object-contain" />
+            <div className="relative">
+              <img src={selected.dataUrl} alt={selected.name} className="w-full rounded-xl border border-white/[0.06] object-contain" />
+              {canStep && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    aria-label={t('Предыдущий скриншот')}
+                    title={t('Предыдущий скриншот')}
+                    className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur transition hover:bg-black/80"
+                  >
+                    <ChevronLeft size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step(1)}
+                    aria-label={t('Следующий скриншот')}
+                    title={t('Следующий скриншот')}
+                    className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur transition hover:bg-black/80"
+                  >
+                    <ChevronRight size={22} />
+                  </button>
+                  <div className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    {selectedIndex + 1} / {shots.length}
+                  </div>
+                </>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                 <Badge tone="mint">{selected.profileName}</Badge>

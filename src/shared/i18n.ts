@@ -272,6 +272,8 @@ const en: Record<string, string> = {
   'Скриншот не найден': 'Screenshot not found',
   'Скриншот удалён': 'Screenshot deleted',
   'Скачать': 'Download',
+  'Предыдущий скриншот': 'Previous screenshot',
+  'Следующий скриншот': 'Next screenshot',
 
   // Settings
   'Пути, память и Java.': 'Paths, memory and Java.',
@@ -787,6 +789,12 @@ const en: Record<string, string> = {
   'Копировать мир в сборку': 'Copy world to instance',
   'Других сборок пока нет': 'No other instances yet',
   'Удалить мир': 'Delete world',
+  'Все миры': 'All worlds',
+  'Миры из всех сборок в одном месте. Фильтруйте по сборке и версии Minecraft или ищите по названию.':
+    'Worlds from every instance in one place. Filter by instance and Minecraft version or search by name.',
+  'Миров найдено: {count}': 'Worlds found: {count}',
+  'Измените фильтры или поисковый запрос.': 'Change the filters or your search query.',
+  'Создайте мир в любой сборке или импортируйте архив мира.': 'Create a world in any instance or import a world archive.',
 
   // Modrinth catalogs
   'Каталог шейдеров': 'Shader catalog',

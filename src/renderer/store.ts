@@ -13,7 +13,7 @@ import type {
   VersionManifest
 } from '@shared/types'
 
-export type Page = 'home' | 'library' | 'screenshots' | 'skins' | 'modpacks' | 'shaders' | 'logs' | 'tasks' | 'settings'
+export type Page = 'home' | 'library' | 'worlds' | 'screenshots' | 'skins' | 'modpacks' | 'shaders' | 'logs' | 'tasks' | 'settings'
 
 /** Sections of the dedicated instance page shown in its own sidebar. */
 export type ProfileSection = 'overview' | 'mods' | 'shaders' | 'resourcepacks' | 'worlds' | 'screenshots' | 'tools' | 'settings'

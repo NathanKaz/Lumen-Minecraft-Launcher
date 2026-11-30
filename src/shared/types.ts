@@ -543,6 +543,9 @@ export interface WorldInfo {
   size: number
   modifiedAt: number
   iconUrl?: string
+  /** Set by the global worlds list so actions can target the owning instance. */
+  profileId?: string
+  profileName?: string
 }
 
 /** Project types available in the combined Modrinth + CurseForge catalogs. */
@@ -734,7 +737,7 @@ export interface LauncherAPI {
   importProfiles(): Promise<number>
   /** Creates world backups for every instance that has saves. Returns the count. */
   backupAllProfiles(): Promise<number>
-  openFolder(kind: 'root' | 'instances' | 'mods' | 'screenshots' | 'logs' | 'saves' | 'datapacks'): Promise<void>
+  openFolder(kind: 'root' | 'instances' | 'mods' | 'screenshots' | 'logs' | 'saves' | 'datapacks', profileId?: string): Promise<void>
   getLogs(): Promise<LogPayload[]>
   clearLogs(): Promise<void>
   onProgress(cb: (payload: ProgressPayload) => void): () => void
@@ -796,6 +799,8 @@ export interface LauncherAPI {
 
   // Local worlds
   listWorlds(profileId: string): Promise<WorldInfo[]>
+  /** Worlds from every instance, each tagged with its owning profile. */
+  listAllWorlds(): Promise<WorldInfo[]>
   importWorldFile(profileId: string): Promise<void>
   exportWorld(profileId: string, dirName: string): Promise<void>
   copyWorld(profileId: string, dirName: string, targetProfileId: string): Promise<void>

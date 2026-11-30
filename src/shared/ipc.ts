@@ -109,6 +109,7 @@ export const IPC = {
 
   // Local worlds
   listWorlds: 'worlds:list',
+  listAllWorlds: 'worlds:listAll',
   importWorldFile: 'worlds:importFile',
   exportWorld: 'worlds:export',
   copyWorld: 'worlds:copy',

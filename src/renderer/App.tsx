@@ -17,6 +17,7 @@ import { Badge, Button, Modal } from './components/ui'
 import { SkinsPanel } from './components/SkinsPanel'
 import { Home } from './pages/Home'
 import { Instances } from './pages/Instances'
+import { AllWorlds } from './pages/AllWorlds'
 import { Logs } from './pages/Logs'
 import { InstanceDetail } from './pages/InstanceDetail'
 import { Modpacks } from './pages/Modpacks'
@@ -272,6 +273,7 @@ export default function App(): JSX.Element {
                   <>
                     {page === 'home' && <Home />}
                     {page === 'library' && <Instances />}
+                    {page === 'worlds' && <AllWorlds />}
                     {page === 'screenshots' && <Screenshots />}
                     {page === 'skins' && <SkinsPanel accountId={state.activeAccountId} />}
                     {page === 'modpacks' && <Modpacks />}
