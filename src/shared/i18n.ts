@@ -1196,6 +1196,10 @@ const en: Record<string, string> = {
   'Настроить': 'Configure',
   'Каталог миров CurseForge': 'CurseForge world catalog',
   'Готовые миры': 'Ready-made worlds',
+  'Внешний каталог карт': 'External map catalog',
+  'Minecraft Maps — тысячи готовых карт для разных версий. Каталог откроется в браузере.':
+    'Minecraft Maps offers thousands of ready-made maps for different versions. The catalog opens in your browser.',
+  'Открыть Minecraft Maps': 'Open Minecraft Maps',
   'Открыть на CurseForge': 'Open on CurseForge',
   'Мир «{name}» добавлен в сборку': 'World “{name}” added to the instance',
   'Модпак «{name}» установлен в новую сборку': 'Modpack “{name}” installed as a new instance',

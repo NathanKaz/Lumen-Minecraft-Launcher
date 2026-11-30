@@ -9,6 +9,29 @@ import { SourceBadge, SourceFilter } from './SourceFilter'
 import type { CatalogSourceFilter, WorldProject } from '@shared/types'
 
 const PAGE_SIZE = 18
+export const MINECRAFT_MAPS_URL = 'https://www.minecraftmaps.com/'
+
+/** Prominent link to the external Minecraft Maps catalog. */
+function MinecraftMapsLink(): JSX.Element {
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mint-400/10 text-mint-400">
+          <Globe2 size={16} />
+        </div>
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-slate-200">{t('Внешний каталог карт')}</div>
+          <div className="text-[10px] leading-relaxed text-slate-500">
+            {t('Minecraft Maps — тысячи готовых карт для разных версий. Каталог откроется в браузере.')}
+          </div>
+        </div>
+      </div>
+      <Button className="shrink-0" onClick={() => void api.openExternal(MINECRAFT_MAPS_URL)}>
+        <ExternalLink size={14} /> {t('Открыть Minecraft Maps')}
+      </Button>
+    </div>
+  )
+}
 
 /** CurseForge world browser; Modrinth does not offer ready-made worlds. */
 export function WorldCatalog({ profileId, gameVersion }: { profileId: string; gameVersion?: string }): JSX.Element {
@@ -76,21 +99,26 @@ export function WorldCatalog({ profileId, gameVersion }: { profileId: string; ga
 
   if (!keyConfigured && !isMock) {
     return (
-      <div className="panel flex flex-col items-center gap-3 p-10 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-mint-400/10 text-mint-400"><KeyRound size={22} /></div>
-        <h3 className="text-sm font-bold text-white">{t('Ключ не задан')}</h3>
-        <p className="max-w-md text-xs leading-relaxed text-slate-500">
-          {t('Укажите ключ API CurseForge в настройках лаунчера.')}
-        </p>
-        <Button variant="primary" onClick={() => setPage('settings')}>
-          <KeyRound size={15} /> {t('Настроить')}
-        </Button>
+      <div className="space-y-4">
+        <div className="panel flex flex-col items-center gap-3 p-10 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-mint-400/10 text-mint-400"><KeyRound size={22} /></div>
+          <h3 className="text-sm font-bold text-white">{t('Ключ не задан')}</h3>
+          <p className="max-w-md text-xs leading-relaxed text-slate-500">
+            {t('Укажите ключ API CurseForge в настройках лаунчера.')}
+          </p>
+          <Button variant="primary" onClick={() => setPage('settings')}>
+            <KeyRound size={15} /> {t('Настроить')}
+          </Button>
+        </div>
+        <MinecraftMapsLink />
       </div>
     )
   }
 
   return (
     <div>
+      <MinecraftMapsLink />
+
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('Каталог миров CurseForge')}</h3>
         <span className="text-[10px] text-slate-600">{t('Готовые миры')}</span>
