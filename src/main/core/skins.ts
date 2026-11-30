@@ -264,6 +264,16 @@ export async function setPackEnabled(profileId: string, kind: 'resource' | 'shad
   await fs.writeFile(optionsPath, lines.join('\n'))
 }
 
+/** Enables a resource pack only when it is missing, preserving existing priority. */
+export async function ensureResourcePackEnabled(profileId: string, fileName: string): Promise<void> {
+  const optionsPath = path.join(instanceDir(profileId), 'options.txt')
+  if (await fs.pathExists(optionsPath)) {
+    const match = (await fs.readFile(optionsPath, 'utf8')).match(/^resourcePacks:(.*)$/m)
+    if (match && parseJsonStringArray(match[1]).includes(`file/${fileName}`)) return
+  }
+  await setPackEnabled(profileId, 'resource', fileName, true)
+}
+
 /** Writes the explicit resource pack priority; `vanilla` always stays first. */
 export async function setPackOrder(profileId: string, orderedFileNames: string[]): Promise<void> {
   const optionsPath = path.join(instanceDir(profileId), 'options.txt')

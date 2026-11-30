@@ -514,6 +514,19 @@ export interface PackInfo {
   source?: 'modrinth' | 'curseforge'
   /** Generated offline-skin pack: cannot be toggled or deleted. */
   system?: boolean
+  /** Launcher-managed global pack copied from Settings; edited there only. */
+  global?: boolean
+}
+
+/** A resource pack applied to every instance unless the instance is excluded. */
+export interface GlobalResourcePack {
+  fileName: string
+  name: string
+  enabled: boolean
+  size: number
+  addedAt: number
+  /** Instances where this pack is not applied. */
+  excludedProfileIds: string[]
 }
 
 export interface PackUpdateInfo {
@@ -793,6 +806,13 @@ export interface LauncherAPI {
   checkPackUpdates(profileId: string, kind: PackKind): Promise<PackUpdateInfo[]>
   updatePack(profileId: string, kind: PackKind, fileName: string, versionId?: string): Promise<void>
   updateAllPacks(profileId: string, kind: PackKind): Promise<number>
+
+  /** Resource packs applied to every instance, with per-instance exceptions. */
+  listGlobalPacks(): Promise<GlobalResourcePack[]>
+  addGlobalPack(): Promise<void>
+  toggleGlobalPack(fileName: string, enabled: boolean): Promise<void>
+  deleteGlobalPack(fileName: string): Promise<void>
+  setGlobalPackExclusions(fileName: string, profileIds: string[]): Promise<void>
 
   checkModUpdates(profileId: string): Promise<ModUpdateInfo[]>
   updateMod(profileId: string, fileName: string, versionId: string): Promise<void>

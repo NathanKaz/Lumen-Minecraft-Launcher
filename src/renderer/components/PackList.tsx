@@ -57,7 +57,7 @@ export function PackList({
     const matchesStatus = status === 'all' || (status === 'enabled' ? pack.enabled : !pack.enabled)
     return matchesQuery && matchesStatus
   })
-  const selectableNames = visible.filter((pack) => !pack.system).map((pack) => pack.fileName)
+  const selectableNames = visible.filter((pack) => !pack.system && !pack.global).map((pack) => pack.fileName)
 
   const checkUpdates = async () => {
     setChecking(true)
@@ -249,7 +249,7 @@ export function PackList({
           {visible.map((pack) => (
             <div
               key={pack.fileName}
-              draggable={reorderable && !filtering && !pack.system}
+              draggable={reorderable && !filtering && !pack.system && !pack.global}
               onDragStart={(event) => { setDragging(pack.fileName); event.dataTransfer.effectAllowed = 'move' }}
               onDragOver={(event) => { if (reorderable && !filtering) { event.preventDefault(); setDropTarget(pack.fileName) } }}
               onDragLeave={() => setDropTarget((current) => current === pack.fileName ? null : current)}
@@ -261,12 +261,12 @@ export function PackList({
             >
               <div className="flex min-w-0 items-center gap-3">
                 {(reorderable || !pack.system) && (
-                  reorderable && !filtering && !pack.system
+                  reorderable && !filtering && !pack.system && !pack.global
                     ? <GripVertical size={15} className="shrink-0 cursor-grab text-slate-600" />
                     : <input
                         type="checkbox"
                         checked={picked.includes(pack.fileName)}
-                        disabled={pack.system}
+                        disabled={pack.system || pack.global}
                         onChange={() => setPicked((current) => current.includes(pack.fileName)
                           ? current.filter((fileName) => fileName !== pack.fileName)
                           : [...current, pack.fileName])}
@@ -279,11 +279,17 @@ export function PackList({
                   <div className="mt-0.5 text-[10px] text-slate-500">{formatSize(pack.size)} · <span className="font-mono">{pack.fileName}</span></div>
                 </div>
                 {pack.enabled && <Badge tone="mint">{t('Включён')}</Badge>}
-                {pack.system ? <Badge>{t('Системный')}</Badge> : pack.source && <Badge tone="iris">{pack.source === 'curseforge' ? 'CurseForge' : 'Modrinth'}</Badge>}
+                {pack.global
+                  ? <Badge tone="iris">{t('Общий')}</Badge>
+                  : pack.system
+                    ? <Badge>{t('Системный')}</Badge>
+                    : pack.source && <Badge tone="iris">{pack.source === 'curseforge' ? 'CurseForge' : 'Modrinth'}</Badge>}
               </div>
               <div className="flex items-center gap-3">
                 {pack.system ? (
                   <span className="text-[10px] text-slate-600">{t('Создаётся автоматически')}</span>
+                ) : pack.global ? (
+                  <span className="text-[10px] text-slate-600">{t('Управляется в настройках')}</span>
                 ) : (
                   <>
                     <Toggle checked={pack.enabled} onChange={() => void onToggle(pack, !pack.enabled)} />

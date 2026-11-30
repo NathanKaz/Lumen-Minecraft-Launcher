@@ -72,6 +72,14 @@ import { backupAllProfiles, createBackup, deleteBackup, listBackups, restoreBack
 import { cloneProfile, exportProfiles, importProfiles } from './core/profileTransfer'
 import { clearProfileIcon, getProfileIcon, importProfileIcon } from './core/profileIcons'
 import { deletePack, deletePacks, installPack, listPacks, reorderPacks, setPacksEnabled, togglePack } from './core/packs'
+import {
+  addGlobalPack,
+  deleteGlobalPack,
+  listGlobalPacks,
+  setGlobalPackExclusions,
+  syncGlobalPacks,
+  toggleGlobalPack
+} from './core/globalPacks'
 import { checkPackUpdates, updateAllPacks, updatePack } from './core/packUpdates'
 import { checkModUpdates, updateAllMods, updateMod } from './core/modUpdates'
 import { installCatalogProject } from './core/catalog'
@@ -336,7 +344,10 @@ export function registerIpc(): void {
   handle(IPC.importProfiles, () => importProfiles())
 
   // Resource/shader packs
-  handle(IPC.listPacks, (profileId: string, kind: 'resource' | 'shader') => listPacks(profileId, kind))
+  handle(IPC.listPacks, async (profileId: string, kind: 'resource' | 'shader') => {
+    if (kind === 'resource') await syncGlobalPacks(profileId)
+    return listPacks(profileId, kind)
+  })
   handle(IPC.installPack, (profileId: string, kind: 'resource' | 'shader') => installPack(profileId, kind))
   handle(IPC.togglePack, (profileId: string, kind: 'resource' | 'shader', fileName: string, enabled: boolean) =>
     togglePack(profileId, kind, fileName, enabled)
@@ -367,6 +378,15 @@ export function registerIpc(): void {
       phase: 'mod',
       run: () => updateAllPacks(profileId, kind)
     })
+  )
+
+  // Global resource packs (applied to every instance unless excluded)
+  handle(IPC.listGlobalPacks, () => listGlobalPacks())
+  handle(IPC.addGlobalPack, () => addGlobalPack())
+  handle(IPC.toggleGlobalPack, (fileName: string, enabled: boolean) => toggleGlobalPack(fileName, enabled))
+  handle(IPC.deleteGlobalPack, (fileName: string) => deleteGlobalPack(fileName))
+  handle(IPC.setGlobalPackExclusions, (fileName: string, profileIds: string[]) =>
+    setGlobalPackExclusions(fileName, profileIds)
   )
 
   // Mod updates

@@ -12,6 +12,7 @@ import { findJava, inspectJava, requiredJavaMajor } from './java'
 import { ensureJava } from './javaInstall'
 import { argValues, classpathLibraries, extractNatives, resolveVersion, type VersionJson } from './install'
 import { applySkinResourcePack } from './skins'
+import { syncGlobalPacks } from './globalPacks'
 import { APP_VERSION } from '@shared/version'
 import { mergeEnvVars } from '@shared/envVars'
 import type { GameMetrics, GameMetricsMap, GameStatus, GameStatusMap, JavaInfo } from '@shared/types'
@@ -305,8 +306,8 @@ async function launchGameInner(profileId: string, options: LaunchOptions): Promi
   await fs.ensureDir(directory)
   await fs.ensureDir(path.join(directory, 'mods'))
 
-  // Regenerate the offline skin pack before every launch so changes made in the
-  // skin library are immediately reflected in-game.
+  // Keep global packs in sync before the skin pack so the skin keeps priority.
+  await syncGlobalPacks(profileId)
   await applySkinResourcePack(profileId)
 
   extractNatives({ ...version, id: version.id })

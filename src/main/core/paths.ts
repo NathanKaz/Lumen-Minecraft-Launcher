@@ -13,6 +13,7 @@ export const dirs = {
   cache: path.join(root, 'cache'),
   logs: path.join(root, 'logs'),
   skins: path.join(root, 'skins'),
+  globalResourcePacks: path.join(root, 'global-resourcepacks'),
   backups: path.join(root, 'backups'),
   installers: path.join(root, 'cache', 'installers'),
   java: path.join(root, 'java'),

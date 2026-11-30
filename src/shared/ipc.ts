@@ -103,6 +103,13 @@ export const IPC = {
   updatePack: 'packs:update',
   updateAllPacks: 'packs:updateAll',
 
+  // Global resource packs
+  listGlobalPacks: 'globalPacks:list',
+  addGlobalPack: 'globalPacks:add',
+  toggleGlobalPack: 'globalPacks:toggle',
+  deleteGlobalPack: 'globalPacks:delete',
+  setGlobalPackExclusions: 'globalPacks:setExclusions',
+
   // Mod updates
   checkModUpdates: 'mods:checkUpdates',
   updateMod: 'mods:update',

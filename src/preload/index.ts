@@ -117,6 +117,12 @@ const api: LauncherAPI = {
   updatePack: (profileId, kind, fileName, versionId) => invoke(IPC.updatePack, profileId, kind, fileName, versionId),
   updateAllPacks: (profileId, kind) => invoke(IPC.updateAllPacks, profileId, kind),
 
+  listGlobalPacks: () => invoke(IPC.listGlobalPacks),
+  addGlobalPack: () => invoke(IPC.addGlobalPack),
+  toggleGlobalPack: (fileName, enabled) => invoke(IPC.toggleGlobalPack, fileName, enabled),
+  deleteGlobalPack: (fileName) => invoke(IPC.deleteGlobalPack, fileName),
+  setGlobalPackExclusions: (fileName, profileIds) => invoke(IPC.setGlobalPackExclusions, fileName, profileIds),
+
   checkModUpdates: (profileId) => invoke(IPC.checkModUpdates, profileId),
   updateMod: (profileId, fileName, versionId) => invoke(IPC.updateMod, profileId, fileName, versionId),
 

@@ -13,6 +13,7 @@ import { useLauncher } from '../store'
 import { Badge, Button, ProgressBar, SectionHeader, Select, Spinner, Toggle } from '../components/ui'
 import { Tooltip } from '../components/Tooltip'
 import { EnvVarsField } from '../components/EnvVarsField'
+import { GlobalResourcePacks } from '../components/GlobalResourcePacks'
 import type { JavaInfo, LauncherInfo, ScheduledBackupSettings, UpdateDownload, UpdateInfo } from '@shared/types'
 
 const AZURE_PORTAL = 'https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade'
@@ -127,12 +128,16 @@ export function Settings(): JSX.Element {
     t('Перенос настроек'),
     `${t('Экспорт настроек')} ${t('Импорт настроек')} export import json settings файл настройки перенос`
   )
+  const showGlobalPacks = matchesSection(
+    t('Общие наборы ресурсов'),
+    `${t('Добавить набор')} ${t('Исключения')} ${t('Общие ресурспаки добавляются во все сборки автоматически. Для каждой сборки можно задать исключение.')} global resource packs ресурспаки ресурсы наборы исключения все сборки`
+  )
   const showAbout = matchesSection(
     t('О лаунчере'),
     `${t('Версия')} ${t('Лицензия')} ${t('Автор')} GitHub ${t('Каталог данных')} about version license author github ссылка repository`
   )
   const anySectionVisible = showJava || showPerformance || showFolders || showGeneral ||
-    showBackups || showHotkeys || showAppearance || showTransfer || showAbout
+    showBackups || showHotkeys || showAppearance || showTransfer || showGlobalPacks || showAbout
 
   const update = async (patch: Partial<typeof settings>) => {
     await api.setState({ settings: { ...settings, ...patch } })
@@ -775,6 +780,8 @@ export function Settings(): JSX.Element {
             </p>
           </div>
         )}
+
+        {showGlobalPacks && <GlobalResourcePacks />}
 
         {showAbout && (
           <div className="panel p-5">

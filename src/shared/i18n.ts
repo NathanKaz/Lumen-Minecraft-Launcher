@@ -1537,6 +1537,26 @@ const en: Record<string, string> = {
   'Наборы ресурсов удалены': 'Resource packs deleted',
   'Наборы шейдеров удалены': 'Shader packs deleted',
 
+  // Global resource packs
+  'Общие наборы ресурсов': 'Global resource packs',
+  'Общие ресурспаки добавляются во все сборки автоматически. Для каждой сборки можно задать исключение.':
+    'Global resource packs are added to every instance automatically. Each instance can be excluded.',
+  'Добавить набор': 'Add pack',
+  'Исключения': 'Exceptions',
+  'Не применять в этих сборках': 'Do not apply in these instances',
+  'Применять во всех': 'Apply everywhere',
+  'Исключён': 'Excluded',
+  'Применяется': 'Applied',
+  'Добавьте .zip с набором ресурсов — он появится во всех сборках.':
+    'Add a resource pack .zip and it will appear in every instance.',
+  'Удалить общий набор ресурсов «{name}»?': 'Delete the global resource pack “{name}”?',
+  'Общий набор ресурсов добавлен': 'Global resource pack added',
+  'Общий набор ресурсов удалён': 'Global resource pack deleted',
+  'Общий': 'Global',
+  'Управляется в настройках': 'Managed in Settings',
+  'Выберите набор ресурсов для всех сборок': 'Choose a resource pack for all instances',
+  'Имя файла lumen-skin.zip зарезервировано лаунчером': 'The file name lumen-skin.zip is reserved by the launcher',
+
   // Application menu shortcuts
   'Создать ярлык в меню приложений': 'Create application menu shortcut',
   'Удалить ярлык сборки': 'Remove instance shortcut',

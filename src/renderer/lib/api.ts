@@ -22,6 +22,7 @@ import type {
   LogPayload,
   LoaderType,
   MigrationPreview,
+  GlobalResourcePack,
   ModInfo,
   ModIssue,
   ModUpdateInfo,
@@ -404,6 +405,16 @@ function createMock(): LauncherAPI {
       { fileName: 'beautiful-shaders.zip', name: 'Beautiful Shaders', kind: 'shader', enabled: false, order: 0, size: 2_100_000, projectId: 'shader-bs' }
     ]
   }
+  let globalPacks: GlobalResourcePack[] = [
+    {
+      fileName: 'global-faithful-64x.zip',
+      name: 'Global Faithful 64x',
+      enabled: true,
+      size: 12_600_000,
+      addedAt: Date.now() - 86_400_000,
+      excludedProfileIds: ['adventuria']
+    }
+  ]
   const modsByProfile: Record<string, ModInfo[]> = {
     default: [...mockMods],
     adventuria: [mockMods[1], mockMods[2]]
@@ -1184,8 +1195,24 @@ function createMock(): LauncherAPI {
     },
 
     listPacks: async (profileId, kind) => {
-      const packs = packsByProfile[profileId] ?? []
-      return packs.filter((pack) => pack.kind === kind).map((pack) => ({ ...pack }))
+      const packs = (packsByProfile[profileId] ?? [])
+        .filter((pack) => pack.kind === kind)
+        .map((pack) => ({ ...pack }))
+      if (kind === 'resource') {
+        for (const pack of globalPacks) {
+          if (!pack.enabled || pack.excludedProfileIds.includes(profileId)) continue
+          packs.push({
+            fileName: pack.fileName,
+            name: pack.name,
+            kind: 'resource',
+            enabled: true,
+            order: packs.length,
+            size: pack.size,
+            global: true
+          })
+        }
+      }
+      return packs
     },
     installPack: async (profileId, kind) => {
       const pack: PackInfo = {
@@ -1249,6 +1276,35 @@ function createMock(): LauncherAPI {
       const updates = await api.checkPackUpdates(profileId, kind)
       for (const update of updates) await api.updatePack(profileId, kind, update.fileName)
       return updates.length
+    },
+
+    listGlobalPacks: async () => globalPacks.map((pack) => ({
+      ...pack,
+      excludedProfileIds: [...pack.excludedProfileIds]
+    })),
+    addGlobalPack: async () => {
+      await wait(200)
+      globalPacks = [...globalPacks, {
+        fileName: `global-resource-${Date.now()}.zip`,
+        name: t('Новый набор ресурсов'),
+        enabled: true,
+        size: 6_400_000,
+        addedAt: Date.now(),
+        excludedProfileIds: []
+      }]
+      emit('toast', { id: nextToastId(), type: 'success', message: t('Общий набор ресурсов добавлен') })
+    },
+    toggleGlobalPack: async (fileName, enabled) => {
+      globalPacks = globalPacks.map((pack) => pack.fileName === fileName ? { ...pack, enabled } : pack)
+    },
+    deleteGlobalPack: async (fileName) => {
+      globalPacks = globalPacks.filter((pack) => pack.fileName !== fileName)
+      emit('toast', { id: nextToastId(), type: 'success', message: t('Общий набор ресурсов удалён') })
+    },
+    setGlobalPackExclusions: async (fileName, profileIds) => {
+      globalPacks = globalPacks.map((pack) =>
+        pack.fileName === fileName ? { ...pack, excludedProfileIds: [...new Set(profileIds)] } : pack
+      )
     },
 
     checkModUpdates: async (profileId): Promise<ModUpdateInfo[]> => {

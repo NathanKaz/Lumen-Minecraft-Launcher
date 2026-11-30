@@ -43,6 +43,7 @@ export async function listPacks(profileId: string, kind: PackKind): Promise<Pack
     const stat = await fs.stat(full).catch(() => null)
     if (!stat?.isFile()) continue
     const sidecar = await fs.readJson(`${full}.lumen.json`).catch(() => null)
+    const global = await fs.pathExists(`${full}.lumen-global.json`)
     const projectId = typeof sidecar?.projectId === 'string' ? sidecar.projectId : undefined
     const source = sidecar?.source === 'modrinth' || sidecar?.source === 'curseforge'
       ? sidecar.source
@@ -57,7 +58,8 @@ export async function listPacks(profileId: string, kind: PackKind): Promise<Pack
       projectId,
       versionId: typeof sidecar?.versionId === 'string' ? sidecar.versionId : undefined,
       source,
-      system: fileName === GENERATED_SKIN_PACK
+      system: fileName === GENERATED_SKIN_PACK,
+      global
     })
   }
   return kind === 'resource'
