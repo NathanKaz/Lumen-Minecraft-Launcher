@@ -22,7 +22,7 @@ function worldKey(world: WorldInfo): string {
 
 /** Global worlds tab: every save from every instance with build/version filters. */
 export function AllWorlds(): JSX.Element {
-  const { state, busy, setBusy } = useLauncher()
+  const { state, busy, setBusy, openProfile, setProfileSection } = useLauncher()
   const [worlds, setWorlds] = useState<WorldInfo[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -83,6 +83,13 @@ export function AllWorlds(): JSX.Element {
   const profileIdOf = (world: WorldInfo): string | undefined =>
     world.profileId ?? state?.profiles[0]?.id
 
+  /** Opens the owning instance directly on its worlds tab. */
+  const openOwningInstance = (world: WorldInfo) => {
+    const profileId = profileIdOf(world)
+    if (!profileId) return
+    void openProfile(profileId).then(() => setProfileSection('worlds'))
+  }
+
   const saveRename = (world: WorldInfo) => void run(async () => {
     const profileId = profileIdOf(world)
     if (!profileId) return
@@ -94,7 +101,7 @@ export function AllWorlds(): JSX.Element {
     <div className="mx-auto max-w-[1180px]">
       <SectionHeader
         title={t('Все миры')}
-        subtitle={t('Миры из всех сборок в одном месте. Фильтруйте по сборке и версии Minecraft или ищите по названию.')}
+        subtitle={t('Миры из всех сборок в одном месте. Нажмите на мир, чтобы открыть его сборку. Фильтруйте по сборке и версии Minecraft или ищите по названию.')}
         action={
           <Button onClick={() => void load()} disabled={loading}>
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> {t('Обновить')}
@@ -133,7 +140,20 @@ export function AllWorlds(): JSX.Element {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(index, 12) * 0.03 }}
-                className="panel overflow-hidden"
+                className={`panel overflow-hidden transition ${world.profileId ? 'cursor-pointer hover:border-mint-400/30' : ''}`}
+                role={world.profileId ? 'button' : undefined}
+                tabIndex={world.profileId ? 0 : undefined}
+                title={world.profileId
+                  ? t('Открыть сборку «{name}»', { name: world.profileName ?? '' })
+                  : undefined}
+                onClick={() => openOwningInstance(world)}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    openOwningInstance(world)
+                  }
+                }}
               >
                 <div className="relative h-24 overflow-hidden bg-gradient-to-br from-mint-500/20 via-ink-800 to-iris-600/30">
                   {world.iconUrl && <img src={world.iconUrl} alt="" className="h-full w-full object-cover opacity-80" />}
@@ -147,7 +167,11 @@ export function AllWorlds(): JSX.Element {
                 </div>
                 <div className="p-4">
                   {renaming === key ? (
-                    <div className="flex gap-2">
+                    <div
+                      className="flex gap-2"
+                      onClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
+                    >
                       <input
                         className="input py-1.5 text-xs"
                         autoFocus
@@ -168,7 +192,7 @@ export function AllWorlds(): JSX.Element {
                     <span>{formatSize(world.size)}</span>
                     {world.lastPlayed ? <span>· {formatDate(world.lastPlayed)}</span> : null}
                   </p>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="mt-4 grid grid-cols-2 gap-2" onClick={(event) => event.stopPropagation()}>
                     <Button
                       title={t('Открыть папку')}
                       onClick={() => void api.openFolder('saves', world.profileId)}
@@ -200,7 +224,8 @@ export function AllWorlds(): JSX.Element {
                     variant="danger"
                     className="mt-2 w-full"
                     disabled={busy}
-                    onClick={() => {
+                    onClick={(event) => {
+                      event.stopPropagation()
                       const profileId = profileIdOf(world)
                       if (!profileId) return
                       void run(async () => { await api.deleteWorld(profileId, world.dirName) })

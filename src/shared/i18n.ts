@@ -791,9 +791,10 @@ const en: Record<string, string> = {
   'Других сборок пока нет': 'No other instances yet',
   'Удалить мир': 'Delete world',
   'Все миры': 'All worlds',
-  'Миры из всех сборок в одном месте. Фильтруйте по сборке и версии Minecraft или ищите по названию.':
-    'Worlds from every instance in one place. Filter by instance and Minecraft version or search by name.',
+  'Миры из всех сборок в одном месте. Нажмите на мир, чтобы открыть его сборку. Фильтруйте по сборке и версии Minecraft или ищите по названию.':
+    'Worlds from every instance in one place. Click a world to open its instance. Filter by instance and Minecraft version or search by name.',
   'Миров найдено: {count}': 'Worlds found: {count}',
+  'Открыть сборку «{name}»': 'Open instance “{name}”',
   'Измените фильтры или поисковый запрос.': 'Change the filters or your search query.',
   'Создайте мир в любой сборке или импортируйте архив мира.': 'Create a world in any instance or import a world archive.',
 
