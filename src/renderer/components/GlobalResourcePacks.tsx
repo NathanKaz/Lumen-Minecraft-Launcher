@@ -106,15 +106,7 @@ export function GlobalResourcePacks(): JSX.Element {
   }
 
   return (
-    <div className="panel p-5 lg:col-span-2">
-      <div className="mb-4 flex items-center gap-2">
-        <Layers size={18} className="text-mint-400" />
-        <h3 className="text-sm font-bold text-white">{t('Общие наборы ресурсов')}</h3>
-      </div>
-      <p className="mb-4 text-[11px] leading-relaxed text-slate-500">
-        {t('Общие ресурспаки добавляются во все сборки автоматически. Для каждой сборки можно задать исключение.')}
-      </p>
-
+    <div className="panel p-5">
       <div className="mb-3 flex justify-end">
         <Button onClick={() => void add()} disabled={busy}>
           {busy ? <Spinner size={14} /> : <Plus size={15} />} {t('Добавить набор')}

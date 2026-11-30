@@ -289,7 +289,7 @@ export function PackList({
                 {pack.system ? (
                   <span className="text-[10px] text-slate-600">{t('Создаётся автоматически')}</span>
                 ) : pack.global ? (
-                  <span className="text-[10px] text-slate-600">{t('Управляется в настройках')}</span>
+                  <span className="text-[10px] text-slate-600">{t('Управляется в общих ресурспаках')}</span>
                 ) : (
                   <>
                     <Toggle checked={pack.enabled} onChange={() => void onToggle(pack, !pack.enabled)} />

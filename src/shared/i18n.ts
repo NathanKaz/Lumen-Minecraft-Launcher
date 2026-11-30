@@ -57,6 +57,7 @@ const en: Record<string, string> = {
   'Логи': 'Logs',
   'Скриншоты': 'Screenshots',
   'Модпаки': 'Modpacks',
+  'Общие ресурспаки': 'Global resource packs',
   'Настройки': 'Settings',
   'Активная сборка': 'Active instance',
   'Загрузка лаунчера...': 'Loading launcher...',
@@ -1539,6 +1540,8 @@ const en: Record<string, string> = {
 
   // Global resource packs
   'Общие наборы ресурсов': 'Global resource packs',
+  'Ресурспаки, которые автоматически применяются во всех сборках. Для каждой сборки можно задать исключение.':
+    'Resource packs that are applied to every instance automatically. Each instance can be excluded.',
   'Общие ресурспаки добавляются во все сборки автоматически. Для каждой сборки можно задать исключение.':
     'Global resource packs are added to every instance automatically. Each instance can be excluded.',
   'Добавить набор': 'Add pack',
@@ -1553,7 +1556,7 @@ const en: Record<string, string> = {
   'Общий набор ресурсов добавлен': 'Global resource pack added',
   'Общий набор ресурсов удалён': 'Global resource pack deleted',
   'Общий': 'Global',
-  'Управляется в настройках': 'Managed in Settings',
+  'Управляется в общих ресурспаках': 'Managed in Global resource packs',
   'Выберите набор ресурсов для всех сборок': 'Choose a resource pack for all instances',
   'Имя файла lumen-skin.zip зарезервировано лаунчером': 'The file name lumen-skin.zip is reserved by the launcher',
 
